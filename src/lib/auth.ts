@@ -12,24 +12,25 @@ export interface AuthSession {
 export async function getCurrentSession(): Promise<AuthSession | null> {
   await connection();
   const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = error ? null : data?.claims;
 
-  if (error || !user) {
+  if (!claims?.sub) {
     return null;
   }
+
+  const userId = claims.sub;
+  const email = typeof claims.email === 'string' ? claims.email : undefined;
 
   const { data: profile } = await supabase
     .from('profiles')
     .select('user_id, name, role, created_at')
-    .eq('user_id', user.id)
+    .eq('user_id', userId)
     .maybeSingle<Profile>();
 
   return {
-    userId: user.id,
-    email: user.email,
+    userId,
+    email,
     profile: profile ?? null,
   };
 }

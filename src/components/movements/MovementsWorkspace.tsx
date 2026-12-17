@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { undoMovementAction } from '@/app/actions/keeper';
 import { formatQty } from '@/lib/stock';
 import type { RecentMovementView } from '@/lib/data';
@@ -12,7 +11,6 @@ interface MovementsWorkspaceProps {
 }
 
 export function MovementsWorkspace({ movements }: MovementsWorkspaceProps) {
-  const router = useRouter();
   const [filterType, setFilterType] = useState<'all' | MovementType>('all');
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ kind: 'ok' | 'err'; text: string } | null>(
@@ -42,7 +40,6 @@ export function MovementsWorkspace({ movements }: MovementsWorkspaceProps) {
     }
 
     showToast('ok', 'Hareket silindi ve stok güncellendi.');
-    router.refresh();
   }
 
   const filterChips: { id: 'all' | MovementType; label: string }[] = [

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   deleteItemAction,
   saveItemAction,
@@ -16,7 +15,6 @@ interface ItemsCatalogWorkspaceProps {
 }
 
 export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
-  const router = useRouter();
   const [search, setSearch] = useState('');
   const [editingItem, setEditingItem] = useState<ItemWithStock | null | undefined>(
     undefined
@@ -38,7 +36,6 @@ export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
     const res = await saveItemAction(input);
     if (res.ok) {
       showToast(input.id ? 'Ürün güncellendi.' : 'Yeni ürün eklendi.');
-      router.refresh();
     }
     return res;
   }
@@ -47,7 +44,6 @@ export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
     const res = await deleteItemAction(itemId);
     if (res.ok) {
       showToast('Ürün silindi.');
-      router.refresh();
     }
     return res;
   }

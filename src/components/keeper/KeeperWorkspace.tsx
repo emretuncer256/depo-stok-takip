@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { recordMovementAction } from '@/app/actions/keeper';
 import { MovementSheet } from '@/components/keeper/MovementSheet';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -15,7 +14,6 @@ interface KeeperWorkspaceProps {
 type FilterMode = 'all' | 'low' | 'liquid' | 'standard';
 
 export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
-  const router = useRouter();
   const [filter, setFilter] = useState<FilterMode>('all');
   const [search, setSearch] = useState('');
   const [sheetState, setSheetState] = useState<{
@@ -53,7 +51,6 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
     const res = await recordMovementAction(payload);
     if (res.ok) {
       showToast('Stok hareketi kaydedildi.');
-      router.refresh();
     }
     return res;
   }
