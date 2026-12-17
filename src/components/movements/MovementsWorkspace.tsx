@@ -98,6 +98,12 @@ export function MovementsWorkspace({ movements }: MovementsWorkspaceProps) {
                 : m.type === 'out'
                   ? 'Kullanım'
                   : 'Düzeltme';
+            const typeBadgeClass =
+              m.type === 'in'
+                ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200'
+                : m.type === 'out'
+                  ? 'bg-red-100 text-red-900 dark:bg-red-950/70 dark:text-red-200'
+                  : 'bg-amber-100 text-amber-950 dark:bg-amber-950/70 dark:text-amber-200';
 
             const timeText = new Date(m.created_at).toLocaleString('tr-TR', {
               day: '2-digit',
@@ -123,16 +129,20 @@ export function MovementsWorkspace({ movements }: MovementsWorkspaceProps) {
                       {isPositive ? `+${formatQty(m.qty)}` : formatQty(m.qty)}{' '}
                       {m.item_unit}
                     </span>
-                    <span className="text-xs font-semibold text-stone-500 dark:text-stone-400">
+                    <span
+                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${typeBadgeClass}`}
+                    >
                       {typeLabel}
                     </span>
                   </div>
                   <p className="mt-1 truncate text-sm font-bold text-stone-900 dark:text-stone-100">
                     {m.item_name}
                   </p>
-                  <p className="text-xs text-stone-500 dark:text-stone-400">
-                    {m.created_by_name} · {timeText}
-                    {m.note ? ` · "${m.note}"` : ''}
+                  <p className="mt-1 truncate text-xs font-semibold text-stone-700 dark:text-stone-300">
+                    İşlemi yapan: {m.created_by_name}
+                  </p>
+                  <p className="truncate text-xs text-stone-500 dark:text-stone-400">
+                    {timeText}{m.note ? ` · "${m.note}"` : ''}
                   </p>
                 </div>
 
