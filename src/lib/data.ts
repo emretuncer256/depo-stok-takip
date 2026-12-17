@@ -1,0 +1,88 @@
+import { connection } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
+import { attachStockLevels, sortItemsByPriority } from '@/lib/stock';
+import type { Item, ItemWithStock, Movement, StockLevel } from '@/lib/types';
+
+export interface RecentMovementView extends Movement {
+  item_name: string;
+  item_unit: string;
+  created_by_name: string;
+}
+
+export async function fetchItemsWithStock(options?: {
+  activeOnly?: boolean;
+}): Promise<ItemWithStock[]> {
+  await connection();
+  const supabase = await createClient();
+
+  let itemsQuery = supabase
+    .from('items')
+    .select('id, name, stock_kind, unit, yellow_threshold, red_threshold, is_active, created_at')
+    .order('name', { ascending: true });
+
+  if (options?.activeOnly) {
+    itemsQuery = itemsQuery.eq('is_active', true);
+  }
+
+  const [{ data: items, error: itemsError }, { data: levels, error: levelsError }] =
+    await Promise.all([
+      itemsQuery.returns<Item[]>(),
+      supabase
+        .from('stock_levels')
+        .select('item_id, current_stock, avg_daily_usage, days_left')
+        .returns<StockLevel[]>(),
+    ]);
+
+  if (itemsError) {
+    throw new Error(`Ürünler yüklenemedi: ${itemsError.message}`);
+  }
+  if (levelsError) {
+    throw new Error(`Stok seviyeleri yüklenemedi: ${levelsError.message}`);
+  }
+
+  return sortItemsByPriority(attachStockLevels(items ?? [], levels ?? []));
+}
+
+export async function fetchRecentMovements(
+  limit = 40
+): Promise<RecentMovementView[]> {
+  await connection();
+  const supabase = await createClient();
+
+  const { data: movements, error } = await supabase
+    .from('movements')
+    .select('id, item_id, qty, type, note, created_by, created_at')
+    .order('created_at', { ascending: false })
+    .limit(limit)
+    .returns<Movement[]>();
+
+  if (error) {
+    throw new Error(`Son hareketler yüklenemedi: ${error.message}`);
+  }
+
+  if (!movements || movements.length === 0) {
+    return [];
+  }
+
+  const itemIds = [...new Set(movements.map((m) => m.item_id))];
+  const userIds = [...new Set(movements.map((m) => m.created_by))];
+
+  const [{ data: items }, { data: profiles }] = await Promise.all([
+    supabase.from('items').select('id, name, unit').in('id', itemIds),
+    supabase.from('profiles').select('user_id, name').in('user_id', userIds),
+  ]);
+
+  const itemMap = new Map((items ?? []).map((i) => [i.id, i]));
+  const profileMap = new Map((profiles ?? []).map((p) => [p.user_id, p.name]));
+
+  return movements.map((m) => {
+    const item = itemMap.get(m.item_id);
+    return {
+      ...m,
+      qty: Number(m.qty),
+      item_name: item?.name ?? 'Silinmiş / Bilinmeyen Ürün',
+      item_unit: item?.unit ?? 'adet',
+      created_by_name: profileMap.get(m.created_by) ?? 'Kullanıcı',
+    };
+  });
+}
