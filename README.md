@@ -4,7 +4,7 @@ Yurt deposundaki sarf malzemelerin (sıvı sabun, Z katlama peçete, tuvalet ka�
 
 ## Özellikler
 - **Ortak Yetki & Mobil Alt Menü:** Hem depo sorumlusu hem yönetici alt navigasyon çubuğundan tüm ekranlara (`Depo`, `Özet`, `Hareketler`, `Ürünler`) geçebilir; stok giriş/çıkış/silme ve ürün ekleme/düzenleme/silme işlemlerini yapabilir.
-- **Depo (`/depo`):** Büyük ürün kartları, doluluk çubuğu, kategori/düşük stok filtreleri, `+ Giriş` / `− Kullanım` alt çekmecesi ve **sıvı ürünler için görsel çeyrek/yarım/üç çeyrek bidon seçici**.
+- **Depo (`/depo`):** Büyük ürün kartları, doluluk çubuğu, kategori/düşük stok filtreleri, `+ Giriş` / `− Kullanım` alt çekmecesi ve sıvı ürünler için **yarım, 1, 2 ve 5 bidon hazır miktarları**. İstenirse özel miktar da girilebilir.
 - **Özet (`/yonetim`):** Kritik → Azalıyor → Yeterli stok özeti, tahmini kalan gün hesabı, WhatsApp uyumlu **Sipariş Listesi** paylaşımı ve yönetici bildirim aboneliği.
 - **Hareketler (`/hareketler`):** Tüm stok hareketlerini türe göre filtreleme ve silme.
 - **Ürünler (`/urunler`):** Yeni ürün ekleme, stok cinsi (`Sıvı` / `Adet-Koli-Paket`), eşikler, arşivleme ve ürün silme.
@@ -36,6 +36,9 @@ select id, 'Yönetici', 'manager' from auth.users where email = 'yonetici@ornek.
 
 insert into public.profiles (user_id, name, role)
 select id, 'Depo Sorumlusu 1', 'keeper' from auth.users where email = 'depo1@ornek.com';
+
+insert into public.profiles (user_id, name, role)
+select id, 'Depo Sorumlusu 2', 'keeper' from auth.users where email = 'depo2@ornek.com';
 ```
 
 ### 3. Uygulamayı Başlatma ve Test
@@ -86,12 +89,12 @@ Vercel (Hobby) projenizde şu 3 ortam değişkenini tanımlayın:
 ### Depo Sorumlusu
 1. Uygulamaya giriş yapın (`/depo` ekranı açılır).
 2. Ürün kartında **`+ Giriş`** (gelen malzeme) veya **`− Kullanım`** (günlük harcama) butonuna dokunun.
-3. **Sıvı ürünlerde** (sabun, çamaşır suyu vb.) açılan panelde **Çeyrek (0,25)**, **Yarım (0,5)**, **Üç Çeyrek (0,75)** veya **1 Tam** bidon seçeneklerinden birine dokunup kaydedin.
-4. Yanlış giriş yaptıysanız **Son Hareketler** sekmesinden son 24 saat içindeki kendi kaydınızı **Geri Al** ile silebilirsiniz.
+3. **Sıvı ürünlerde** (sabun, çamaşır suyu vb.) açılan panelden yarım, 1, 2 veya 5 bidon hazır miktarını seçin ya da özel miktar girin.
+4. Yanlış hareketi **Hareketler** sekmesinden silebilirsiniz. Her iki rol de hareketleri silebilir; silme stokun sıfırın altına düşmesine yol açacaksa veritabanı işlemi reddeder.
 
 ### Yönetici
 1. Uygulamaya giriş yapın (`/yonetim` ekranı açılır).
 2. **Kritik → Azalıyor → Yeterli** listesinde mevcut stok ve tahmini kalan gün bilgisini görün.
 3. **Sipariş Listesi Paylaş** butonuyla eksik ürün listesini tek dokunuşla WhatsApp üzerinden paylaşın.
-4. **Ürün Yönetimi** sekmesinden yeni ürün ekleyin, stok cinsini (`Sıvı` / `Adet-Koli`) ve sarı/kırmızı uyarı eşiklerini güncelleyin.
+4. **Ürünler** sekmesinden yeni ürün ekleyin, stok cinsini (`Sıvı` / `Adet-Koli-Paket`), birimini ve sarı/kırmızı uyarı eşiklerini güncelleyin. Ürün ekleme, düzenleme ve silme iki role de açıktır.
 5. **iPhone / iPad Bildirimleri:** Safari'de Paylaş (↑) → **Ana Ekrana Ekle** yaptıktan sonra uygulamayı Ana Ekrandan açıp **Bildirimleri Aç** butonuna dokunun.
