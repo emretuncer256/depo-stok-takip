@@ -43,6 +43,32 @@ export async function fetchItemsWithStock(options?: {
   return sortItemsByPriority(attachStockLevels(items ?? [], levels ?? []));
 }
 
+export async function fetchCriticalItemCount(): Promise<number> {
+  await connection();
+  const supabase = await createClient();
+
+  const [{ data: items }, { data: levels }] = await Promise.all([
+    supabase
+      .from('items')
+      .select('id, red_threshold')
+      .eq('is_active', true)
+      .returns<Pick<Item, 'id' | 'red_threshold'>[]>(),
+    supabase
+      .from('stock_levels')
+      .select('item_id, current_stock')
+      .returns<Pick<StockLevel, 'item_id' | 'current_stock'>[]>(),
+  ]);
+
+  const stockByItem = new Map(
+    (levels ?? []).map((level) => [level.item_id, Number(level.current_stock)])
+  );
+
+  return (items ?? []).reduce((count, item) => {
+    const currentStock = stockByItem.get(item.id) ?? 0;
+    return currentStock < Number(item.red_threshold) ? count + 1 : count;
+  }, 0);
+}
+
 export async function fetchRecentMovements(
   limit = 40
 ): Promise<RecentMovementView[]> {

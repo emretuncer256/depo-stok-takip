@@ -1,42 +1,42 @@
 import { Suspense } from 'react';
 import { AppShell } from '@/components/AppShell';
+import { CriticalCountBadge } from '@/components/CriticalCountBadge';
+import { WorkspaceLoading } from '@/components/WorkspaceLoading';
 import { ManagerWorkspace } from '@/components/manager/ManagerWorkspace';
 import { requireAuthenticatedUser } from '@/lib/auth';
 import { fetchItemsWithStock } from '@/lib/data';
 
-async function ManagerContent() {
+async function ManagerData({
+  isManagerRole,
+  itemsPromise,
+}: {
+  isManagerRole: boolean;
+  itemsPromise: ReturnType<typeof fetchItemsWithStock>;
+}) {
+  const items = await itemsPromise;
+  return <ManagerWorkspace items={items} isManagerRole={isManagerRole} />;
+}
+
+export default async function ManagerPage() {
   const { profile } = await requireAuthenticatedUser();
-  const items = await fetchItemsWithStock({ activeOnly: false });
-  const criticalCount = items.filter(
-    (i) => i.is_active && i.status === 'red'
-  ).length;
+  const itemsPromise = fetchItemsWithStock({ activeOnly: false });
 
   return (
     <AppShell
       profile={profile}
       subtitle="Durum Özeti & Sipariş"
-      criticalCount={criticalCount}
-    >
-      <ManagerWorkspace
-        items={items}
-        isManagerRole={profile.role === 'manager'}
-      />
-    </AppShell>
-  );
-}
-
-export default function ManagerPage() {
-  return (
-    <Suspense
-      fallback={
-        <main className="mx-auto flex min-h-dvh w-full max-w-lg items-center justify-center px-4">
-          <p className="text-sm font-medium text-stone-600 dark:text-stone-400">
-            Özet yükleniyor...
-          </p>
-        </main>
+      criticalCount={
+        <Suspense fallback={null}>
+          <CriticalCountBadge items={itemsPromise} />
+        </Suspense>
       }
     >
-      <ManagerContent />
-    </Suspense>
+      <Suspense fallback={<WorkspaceLoading label="Özet verileri yükleniyor" compact />}>
+        <ManagerData
+          isManagerRole={profile.role === 'manager'}
+          itemsPromise={itemsPromise}
+        />
+      </Suspense>
+    </AppShell>
   );
 }

@@ -2,19 +2,20 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
 
 interface BottomNavProps {
-  criticalCount?: number;
+  criticalCount?: ReactNode;
 }
 
-export function BottomNav({ criticalCount = 0 }: BottomNavProps) {
+export function BottomNav({ criticalCount = null }: BottomNavProps) {
   const pathname = usePathname();
 
   const items = [
     {
       href: '/depo',
       label: 'Depo',
-      badge: 0,
+      badge: null,
       icon: (
         <svg
           aria-hidden="true"
@@ -56,7 +57,7 @@ export function BottomNav({ criticalCount = 0 }: BottomNavProps) {
     {
       href: '/hareketler',
       label: 'Hareketler',
-      badge: 0,
+      badge: null,
       icon: (
         <svg
           aria-hidden="true"
@@ -77,7 +78,7 @@ export function BottomNav({ criticalCount = 0 }: BottomNavProps) {
     {
       href: '/urunler',
       label: 'Ürünler',
-      badge: 0,
+      badge: null,
       icon: (
         <svg
           aria-hidden="true"
@@ -117,11 +118,7 @@ export function BottomNav({ criticalCount = 0 }: BottomNavProps) {
             >
               <span className="relative">
                 {item.icon}
-                {item.badge > 0 ? (
-                  <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-black text-white">
-                    {item.badge}
-                  </span>
-                ) : null}
+                {item.badge}
               </span>
               <span>{item.label}</span>
             </Link>
