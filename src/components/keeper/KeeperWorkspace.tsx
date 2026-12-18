@@ -7,6 +7,7 @@ import {
 } from '@/app/actions/keeper';
 import { MovementSheet } from '@/components/keeper/MovementSheet';
 import { BatchMovementSheet } from '@/components/keeper/BatchMovementSheet';
+import { SupplySheet } from '@/components/keeper/SupplySheet';
 import { StatusBadge } from '@/components/StatusBadge';
 import { formatQty, STOCK_KIND_LABELS } from '@/lib/stock';
 import type { ItemWithStock, MovementType } from '@/lib/types';
@@ -26,6 +27,7 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
     type: MovementType;
   } | null>(null);
   const [showBatchSheet, setShowBatchSheet] = useState(false);
+  const [supplyItem, setSupplyItem] = useState<ItemWithStock | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const filteredItems = items.filter((item) => {
@@ -34,7 +36,7 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
       .includes(search.trim().toLocaleLowerCase('tr'));
     if (!matchesSearch) return false;
 
-    if (filter === 'low') return item.status !== 'green';
+    if (filter === 'low') return item.status !== 'green' && item.incoming_status === 'none';
     if (filter === 'liquid') return item.stock_kind === 'liquid';
     if (filter === 'standard') return item.stock_kind === 'standard';
     return true;
@@ -77,7 +79,7 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
     { id: 'all', label: `Tümü (${items.length})` },
     {
       id: 'low',
-      label: `Düşük (${items.filter((i) => i.status !== 'green').length})`,
+      label: `Düşük (${items.filter((i) => i.status !== 'green' && i.incoming_status === 'none').length})`,
     },
     { id: 'liquid', label: 'Sıvı' },
     { id: 'standard', label: 'Adet / Koli' },
@@ -196,7 +198,9 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
               Math.max(0, Math.round((item.current_stock / targetScale) * 100))
             );
             const barColor =
-              item.status === 'red'
+              item.incoming_status === 'ordered'
+                ? 'bg-sky-500'
+                : item.status === 'red'
                 ? 'bg-red-600 dark:bg-red-500'
                 : item.status === 'yellow'
                   ? 'bg-amber-500'
@@ -216,7 +220,9 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <StatusBadge status={item.status} />
+                      {item.incoming_status === 'ordered' ? (
+                        <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-bold text-sky-950 dark:bg-sky-950 dark:text-sky-200">Sipariş verildi</span>
+                      ) : <StatusBadge status={item.status} />}
                       <span
                         className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                           item.stock_kind === 'liquid'
@@ -281,6 +287,13 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
                     − Kullanım
                   </button>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setSupplyItem(item)}
+                  className="mt-2 min-h-10 w-full rounded-xl border border-sky-200 bg-sky-50 px-2 text-xs font-bold text-sky-950 dark:border-sky-900 dark:bg-sky-950/50 dark:text-sky-200"
+                >
+                  {item.incoming_status === 'ordered' ? 'Tedarik geldi' : 'Sipariş işaretle'}
+                </button>
               </article>
             );
           })}
@@ -301,6 +314,9 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
           onClose={() => setShowBatchSheet(false)}
           onSubmit={handleBatchRecord}
         />
+      ) : null}
+      {supplyItem ? (
+        <SupplySheet item={supplyItem} onClose={() => setSupplyItem(null)} onSaved={showToast} />
       ) : null}
     </div>
   );

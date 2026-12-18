@@ -255,7 +255,7 @@ export function buildStockShareText(
       lines.push('', `TEDARİK BEKLENİYOR (${incomingItems.length}):`);
       for (const item of incomingItems) {
         const details = [
-          item.incoming_status === 'ordered' ? 'Sipariş verildi' : 'Temin edildi',
+          'Sipariş verildi',
         ];
         if (options.includeStock) {
           details.push(`mevcut stok ${formatQty(item.current_stock)} ${item.unit}`);

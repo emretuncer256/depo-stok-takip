@@ -21,6 +21,48 @@ function revalidateAllViews() {
   revalidatePath('/bildirimler');
 }
 
+export async function orderSupplyAction(input: {
+  itemId: string;
+  quantity: number | null;
+  expectedDate: string | null;
+  note: string | null;
+}): Promise<ActionResult> {
+  await requireAuthenticatedUser();
+  const qty = input.quantity;
+  if (qty !== null && (!Number.isFinite(qty) || qty <= 0 || qty > 9999999999.99 || Math.round(qty * 100) / 100 !== qty)) {
+    return { ok: false, error: 'Miktar pozitif ve en fazla iki ondalıklı olmalı.' };
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('items').update({
+    incoming_status: 'ordered',
+    incoming_qty: qty,
+    incoming_expected_date: input.expectedDate || null,
+    incoming_note: input.note?.trim().slice(0, 120) || null,
+  }).eq('id', input.itemId).eq('incoming_status', 'none').select('id').maybeSingle();
+  if (error) return { ok: false, error: 'Sipariş kaydedilemedi: ' + error.message };
+  if (!data) return { ok: false, error: 'Ürünün bekleyen siparişi var veya ürün bulunamadı.' };
+  revalidateAllViews();
+  return { ok: true };
+}
+
+export async function completeSupplyAction(
+  itemId: string,
+  quantity: number | null
+): Promise<ActionResult> {
+  await requireAuthenticatedUser();
+  if (quantity !== null && (!Number.isFinite(quantity) || quantity <= 0 || quantity > 9999999999.99 || Math.round(quantity * 100) / 100 !== quantity)) {
+    return { ok: false, error: 'Gelen miktar pozitif ve en fazla iki ondalıklı olmalı.' };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('complete_supply_order', {
+    p_item_id: itemId,
+    p_received_qty: quantity,
+  });
+  if (error) return { ok: false, error: 'Tedarik tamamlanamadı: ' + error.message };
+  revalidateAllViews();
+  return { ok: true };
+}
+
 export async function recordMovementAction(input: {
   itemId: string;
   type: MovementType;

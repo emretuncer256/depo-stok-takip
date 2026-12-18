@@ -85,7 +85,7 @@ Vercel projenizde şu ortam değişkenlerini tanımlayın. `CRON_SECRET` sunucu 
 - `STOCK_ALERTS_FUNCTION_URL` (Supabase Edge Function URL'si)
 - `CRON_SECRET` (Edge Function ve Vault'taki değerle aynı)
 
-Toplu ve tekli stok işlemlerindeki eşik geçişleri bu korumalı Edge Function'a anlık gönderilir. Gönderim geçici olarak başarısızsa kayıt silinmez; bildirim outbox kaydı sonraki zamanlanmış çalışmada yeniden denenir. `incoming_status` bilgisi `Sipariş verildi` veya `Temin edildi` olan ürünler sarı/kırmızı stok uyarılarına dahil edilmez. Giriş kaydı beklenen tedarik miktarını azaltır; miktar bilinmiyorsa tedarik durumu ürün düzenleme ekranından kapatılır.
+Toplu ve tekli stok işlemlerindeki eşik geçişleri bu korumalı Edge Function'a anlık gönderilir. Gönderim geçici olarak başarısızsa kayıt silinmez; bildirim outbox kaydı sonraki zamanlanmış çalışmada yeniden denenir. Sipariş verildi olarak işaretlenen ürünler sarı/kırmızı uyarılara dahil edilmez. Depo ekranında **Tedarik geldi** seçildiğinde miktar girilirse stok girişi kaydedilir; boş bırakılırsa yalnızca sipariş durumu kaldırılır. Normal stok girişleri siparişi otomatik kapatmaz.
 
 ---
 

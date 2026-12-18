@@ -284,11 +284,10 @@ export function ItemFormSheet({
               <legend className="px-1 text-sm font-bold text-stone-800 dark:text-stone-200">
                 Tedarik durumu
               </legend>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {([
                   ['none', 'Yok'],
                   ['ordered', 'Sipariş verildi'],
-                  ['procured', 'Temin edildi'],
                 ] as const).map(([value, label]) => (
                   <button
                     key={value}
@@ -308,7 +307,7 @@ export function ItemFormSheet({
               {incomingStatus !== 'none' ? (
                 <>
                   <p className="text-xs leading-relaxed text-stone-600 dark:text-stone-400">
-                    Bu ürün tedarik beklerken sarı/kırmızı uyarı listelerinden ve bildirimlerden çıkar. Giriş kaydı beklenen miktarı azaltır.
+                    Sipariş beklerken stok uyarıları durur. Ürün geldiğinde Depo ekranından tamamlayın.
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     <label className="flex flex-col gap-1 text-xs font-semibold text-stone-700 dark:text-stone-300">

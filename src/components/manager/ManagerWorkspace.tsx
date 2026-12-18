@@ -239,7 +239,7 @@ export function ManagerWorkspace({
                     {item.name}
                   </p>
                   <p className="mt-1 text-xs text-sky-950 dark:text-sky-200">
-                    {item.incoming_status === 'ordered' ? 'Sipariş verildi' : 'Temin edildi'}
+                    Sipariş verildi
                     {item.incoming_qty !== null
                       ? ` · Beklenen ${formatQty(item.incoming_qty)} ${item.unit}`
                       : ''}

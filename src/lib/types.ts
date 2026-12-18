@@ -6,7 +6,7 @@ export type ItemUnit = 'adet' | 'paket' | 'koli' | 'bidon';
 
 export type MovementType = 'in' | 'out' | 'adjust';
 
-export type IncomingStatus = 'none' | 'ordered' | 'procured';
+export type IncomingStatus = 'none' | 'ordered';
 
 export type StockStatus = 'red' | 'yellow' | 'green';
 

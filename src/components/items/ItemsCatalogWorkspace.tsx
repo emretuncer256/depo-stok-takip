@@ -158,7 +158,7 @@ export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
                   </span>
                   {item.incoming_status !== 'none' ? (
                     <span className="rounded-md bg-sky-100 px-2 py-0.5 text-[11px] font-bold text-sky-950 dark:bg-sky-950/70 dark:text-sky-200">
-                      {item.incoming_status === 'ordered' ? 'Sipariş yolda' : 'Temin edildi'}
+                      Sipariş verildi
                       {item.incoming_qty !== null
                         ? ` · ${formatQty(item.incoming_qty)} ${item.unit}`
                         : ''}
