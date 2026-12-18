@@ -110,7 +110,7 @@ export function BottomNav({ criticalCount = null }: BottomNavProps) {
         {items.map((item) => {
           const isMoreRoute =
             item.href === '/diger' &&
-            ['/diger', '/bildirimler', '/urunler', '/hareketler'].includes(pathname);
+            ['/diger', '/bildirimler', '/malzemeler', '/urunler', '/hareketler'].includes(pathname);
           const isActive = pathname === item.href || isMoreRoute;
           return (
             <Link

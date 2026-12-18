@@ -89,7 +89,7 @@ function makeDigest(
   const list = remaining > 0 ? `${preview.join(', ')} (+${remaining})` : preview.join(', ');
   return {
     title: level === 'red' ? 'Kritik stok uyarısı' : 'Azalan stok uyarısı',
-    body: `${names.length} ürün ${level === 'red' ? 'kritik' : 'azalıyor'}: ${list}`,
+    body: `${names.length} malzeme ${level === 'red' ? 'kritik' : 'azalıyor'}: ${list}`,
     url: '/yonetim',
   };
 }
@@ -104,8 +104,8 @@ function makeTransitionPayload(
   const remaining = names.length - preview.length;
   const list = remaining > 0 ? `${preview.join(', ')} (+${remaining})` : preview.join(', ');
   return {
-    title: eventType === 'red' ? 'Ürün kritik seviyeye düştü' : 'Ürün azalan seviyeye düştü',
-    body: `${names.length} ürün: ${list}`,
+    title: eventType === 'red' ? 'Malzeme kritik seviyeye düştü' : 'Malzeme azalan seviyeye düştü',
+    body: `${names.length} malzeme: ${list}`,
     url: '/yonetim',
   };
 }
@@ -223,7 +223,7 @@ Deno.serve(async (req: Request) => {
           event_type: 'daily',
           payload: {
             title: 'Günlük depo özeti',
-            body: `${todaysMovements.length} hareket · ${entries} giriş · ${usages} kullanım · ${productCount} ürün`,
+            body: `${todaysMovements.length} hareket · ${entries} giriş · ${usages} kullanım · ${productCount} malzeme`,
             url: '/gunluk',
           },
         });

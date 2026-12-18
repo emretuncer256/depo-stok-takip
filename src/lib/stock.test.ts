@@ -65,18 +65,18 @@ test('buildAlertDigests separates red and yellow without overlap and ignores ina
     makeItem({ id: '1', name: 'Sabun', status: 'red', current_stock: 1 }),
     makeItem({ id: '2', name: 'Porçöz', status: 'red', current_stock: 0 }),
     makeItem({ id: '3', name: 'Peçete', status: 'yellow', current_stock: 4 }),
-    makeItem({ id: '4', name: 'Arşivli Ürün', status: 'red', is_active: false }),
+    makeItem({ id: '4', name: 'Arşivli Malzeme', status: 'red', is_active: false }),
     makeItem({ id: '6', name: 'Sipariş Yolda', status: 'red', incoming_status: 'ordered', incoming_qty: 5 }),
     makeItem({ id: '5', name: 'Deterjan', status: 'green', current_stock: 12 }),
   ];
 
   const digests = buildAlertDigests(items);
   assert.ok(digests.red);
-  assert.equal(digests.red.body, '2 ürün kritik: Sabun, Porçöz');
+  assert.equal(digests.red.body, '2 malzeme kritik: Sabun, Porçöz');
   assert.deepEqual(digests.red.itemIds, ['1', '2']);
 
   assert.ok(digests.yellow);
-  assert.equal(digests.yellow.body, '1 ürün azalıyor: Peçete');
+  assert.equal(digests.yellow.body, '1 malzeme azalıyor: Peçete');
   assert.deepEqual(digests.yellow.itemIds, ['3']);
 });
 

@@ -181,7 +181,7 @@ export function buildAlertDigests(items: ItemWithStock[]): {
     return {
       level,
       title: level === 'red' ? 'Kritik Stok Uyarısı' : 'Azalan Stok Uyarısı',
-      body: `${list.length} ürün ${label}: ${summaryNames}`,
+      body: `${list.length} malzeme ${label}: ${summaryNames}`,
       itemIds: list.map((i) => i.id),
     };
   };
@@ -275,7 +275,7 @@ export function buildStockShareText(
   }
 
   if (listedCount === 0) {
-    lines.push('', 'Seçilen ölçütlerde ürün bulunamadı.');
+    lines.push('', 'Seçilen ölçütlerde malzeme bulunamadı.');
   }
 
   return lines.join('\n');

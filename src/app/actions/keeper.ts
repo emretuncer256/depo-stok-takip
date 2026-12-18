@@ -16,7 +16,7 @@ function revalidateAllViews() {
   revalidatePath('/yonetim');
   revalidatePath('/hareketler');
   revalidatePath('/gunluk');
-  revalidatePath('/urunler');
+  revalidatePath('/malzemeler');
   revalidatePath('/diger');
   revalidatePath('/bildirimler');
 }
@@ -40,7 +40,7 @@ export async function orderSupplyAction(input: {
     incoming_note: input.note?.trim().slice(0, 120) || null,
   }).eq('id', input.itemId).eq('incoming_status', 'none').select('id').maybeSingle();
   if (error) return { ok: false, error: 'Sipariş kaydedilemedi: ' + error.message };
-  if (!data) return { ok: false, error: 'Ürünün bekleyen siparişi var veya ürün bulunamadı.' };
+  if (!data) return { ok: false, error: 'Malzemenin bekleyen siparişi var veya malzeme bulunamadı.' };
   revalidateAllViews();
   return { ok: true };
 }
@@ -137,7 +137,7 @@ export async function recordMovementBatchAction(input: {
     ]);
 
   if (itemsError || levelsError) {
-    return { ok: false, error: 'Ürün stokları doğrulanamadı. Tekrar deneyin.' };
+    return { ok: false, error: 'Malzeme stokları doğrulanamadı. Tekrar deneyin.' };
   }
 
   const itemMap = new Map((items ?? []).map((item) => [item.id, item]));
@@ -147,7 +147,7 @@ export async function recordMovementBatchAction(input: {
   for (const entry of entries) {
     const item = itemMap.get(entry.itemId);
     if (!item || !item.is_active) {
-      return { ok: false, error: 'Seçilen ürünlerden biri silinmiş veya pasif.' };
+      return { ok: false, error: 'Seçilen malzemelerden biri silinmiş veya pasif.' };
     }
     if (
       input.type === 'out' &&

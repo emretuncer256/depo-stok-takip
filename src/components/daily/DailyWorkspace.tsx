@@ -31,7 +31,7 @@ export function DailyWorkspace({
                 )}
               </h2>
               <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
-                {day.items.length} ürün · {day.batches.length} kayıt grubu
+                {day.items.length} malzeme · {day.batches.length} kayıt grubu
               </p>
             </div>
 

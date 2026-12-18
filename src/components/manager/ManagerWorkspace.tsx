@@ -154,8 +154,8 @@ export function ManagerWorkspace({
 
       {activeItems.length === 0 ? (
         <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center text-sm text-stone-600 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
-          Henüz aktif ürün yok. Alt menüden &ldquo;Ürünler&rdquo; sekmesine
-          geçerek ürün ekleyebilirsiniz.
+          Henüz aktif malzeme yok. &ldquo;Diğer&rdquo; menüsünden Malzemeler ekranına
+          geçerek malzeme ekleyebilirsiniz.
         </div>
       ) : (
         <div className="flex flex-col gap-5">
@@ -290,8 +290,8 @@ export function ManagerWorkspace({
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
               {([
-                ['red', 'Kırmızı ürünler'],
-                ['yellow', 'Sarı ürünler'],
+                ['red', 'Kırmızı malzemeler'],
+                ['yellow', 'Sarı malzemeler'],
                 ['green', 'Yeterli stok'],
                 ['stock', 'Mevcut miktar'],
                 ['thresholds', 'Uyarı eşikleri'],

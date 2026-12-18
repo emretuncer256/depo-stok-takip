@@ -1,5 +1,5 @@
 import { WorkspaceLoading } from '@/components/WorkspaceLoading';
 
 export default function Loading() {
-  return <WorkspaceLoading label="Ürünler açılıyor" />;
+  return <WorkspaceLoading label="Malzemeler açılıyor" />;
 }

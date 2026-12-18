@@ -4,9 +4,9 @@ import { requireAuthenticatedUser } from '@/lib/auth';
 
 const sections = [
   {
-    href: '/urunler',
-    title: 'Ürün Yönetimi',
-    description: 'Ürünleri, eşikleri ve tedarik durumlarını düzenleyin.',
+    href: '/malzemeler',
+    title: 'Malzeme Yönetimi',
+    description: 'Malzemeleri, eşikleri ve tedarik durumlarını düzenleyin.',
     icon: '□',
   },
   {

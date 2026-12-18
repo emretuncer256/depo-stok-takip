@@ -24,7 +24,7 @@ function revalidateAllViews() {
   revalidatePath('/yonetim');
   revalidatePath('/hareketler');
   revalidatePath('/gunluk');
-  revalidatePath('/urunler');
+  revalidatePath('/malzemeler');
   revalidatePath('/diger');
   revalidatePath('/bildirimler');
 }
@@ -36,7 +36,7 @@ export async function saveItemAction(
 
   const name = input.name.trim();
   if (!name) {
-    return { ok: false, error: 'Ürün adı boş olamaz.' };
+    return { ok: false, error: 'Malzeme adı boş olamaz.' };
   }
 
   const yellow = Math.round(Number(input.yellow_threshold) * 100) / 100;
@@ -96,7 +96,7 @@ export async function saveItemAction(
       .eq('id', input.id);
 
     if (error) {
-      return { ok: false, error: `Ürün güncellenemedi: ${error.message}` };
+      return { ok: false, error: `Malzeme güncellenemedi: ${error.message}` };
     }
   } else {
     const { error } = await supabase.from('items').insert({
@@ -110,7 +110,7 @@ export async function saveItemAction(
     });
 
     if (error) {
-      return { ok: false, error: `Ürün eklenemedi: ${error.message}` };
+      return { ok: false, error: `Malzeme eklenemedi: ${error.message}` };
     }
   }
 
@@ -127,7 +127,7 @@ export async function deleteItemAction(
   const { error } = await supabase.from('items').delete().eq('id', itemId);
 
   if (error) {
-    return { ok: false, error: `Ürün silinemedi: ${error.message}` };
+    return { ok: false, error: `Malzeme silinemedi: ${error.message}` };
   }
 
   revalidateAllViews();

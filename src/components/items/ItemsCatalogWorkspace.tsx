@@ -36,7 +36,7 @@ export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
   async function handleSave(input: SaveItemInput) {
     const res = await saveItemAction(input);
     if (res.ok) {
-      showToast(input.id ? 'Ürün güncellendi.' : 'Yeni ürün eklendi.');
+      showToast(input.id ? 'Malzeme güncellendi.' : 'Yeni malzeme eklendi.');
     }
     return res;
   }
@@ -44,7 +44,7 @@ export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
   async function handleDelete(itemId: string) {
     const res = await deleteItemAction(itemId);
     if (res.ok) {
-      showToast('Ürün silindi.');
+      showToast('Malzeme silindi.');
     }
     return res;
   }
@@ -65,7 +65,7 @@ export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
         onClick={() => setEditingItem(null)}
         className="min-h-13 w-full rounded-2xl bg-teal-800 px-5 text-base font-bold text-white shadow-sm active:bg-teal-900 dark:bg-teal-700"
       >
-        + Yeni Ürün Ekle
+        + Yeni Malzeme Ekle
       </button>
 
       <div className="flex items-center gap-2">
@@ -73,8 +73,8 @@ export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Ürün ara..."
-          aria-label="Ürün ara"
+          placeholder="Malzeme ara..."
+          aria-label="Malzeme ara"
           className="min-h-12 min-w-0 flex-1 rounded-2xl border border-stone-300 bg-white px-4 text-base text-stone-900 placeholder:text-stone-400 focus:border-teal-700 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500"
         />
         <button
@@ -125,7 +125,7 @@ export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
 
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center text-sm text-stone-600 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
-          Ürün bulunamadı.
+          Malzeme bulunamadı.
         </div>
       ) : (
         <div

@@ -70,7 +70,7 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
   }) {
     const res = await recordMovementBatchAction(payload);
     if (res.ok) {
-      showToast(`${payload.entries.length} ürünün toplu işlemi kaydedildi.`);
+      showToast(`${payload.entries.length} malzemenin toplu işlemi kaydedildi.`);
     }
     return res;
   }
@@ -100,8 +100,8 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
         type="search"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        placeholder="Ürün ara (ör. sabun, peçete)..."
-        aria-label="Ürün ara"
+        placeholder="Malzeme ara (ör. sabun, peçete)..."
+        aria-label="Malzeme ara"
         className="min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-base text-stone-900 placeholder:text-stone-400 focus:border-teal-700 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500"
       />
 
@@ -181,7 +181,7 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
 
       {filteredItems.length === 0 ? (
         <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center text-sm text-stone-600 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
-          Eşleşen aktif ürün bulunamadı.
+          Eşleşen aktif malzeme bulunamadı.
         </div>
       ) : (
         <div

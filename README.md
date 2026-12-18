@@ -3,12 +3,12 @@
 Yurt deposundaki sarf malzemelerin (sıvı sabun, Z katlama peçete, tuvalet kağıdı, endüstriyel rulo havlu, temizlik kimyasalları vb.) giriş, günlük kullanım ve düşük stok uyarılarını yönetmek için geliştirilmiş mobil öncelikli PWA.
 
 ## Özellikler
-- **Ortak Yetki & Mobil Alt Menü:** Ana menü `Depo`, `Günlük`, `Özet` ve `Diğer` ekranlarını sunar. `Diğer` içinden ürün kataloğu, hareket geçmişi ve bildirim ayarlarına geçilir.
-- **Depo (`/depo`):** Liste/grid görünümü, stok filtreleri, tekli veya toplu giriş/kullanım ve sıvı ürünler için **yarım, 1, 2 ve 5 bidon hazır miktarları**.
-- **Günlük (`/gunluk`):** Giriş ve kullanımları gün, toplu işlem, ürün, miktar, saat ve işlemi yapan kişi bazında gösterir.
-- **Özet (`/yonetim`):** Kritik → Azalıyor → Yeterli stok özeti, tahmini kalan gün hesabı. Paylaşım penceresinde stok durumlarını ve ek bilgileri seçerek WhatsApp mesajı oluşturabilirsiniz. Sipariş/temin bekleyen ürünler stok uyarılarına katılmaz.
+- **Ortak Yetki & Mobil Alt Menü:** Ana menü `Depo`, `Günlük`, `Özet` ve `Diğer` ekranlarını sunar. `Diğer` içinden malzeme kataloğu, hareket geçmişi ve bildirim ayarlarına geçilir.
+- **Depo (`/depo`):** Liste/grid görünümü, stok filtreleri, tekli veya toplu giriş/kullanım ve sıvı malzemeler için **yarım, 1, 2 ve 5 bidon hazır miktarları**.
+- **Günlük (`/gunluk`):** Giriş ve kullanımları gün, toplu işlem, malzeme, miktar, saat ve işlemi yapan kişi bazında gösterir.
+- **Özet (`/yonetim`):** Kritik → Azalıyor → Yeterli stok özeti, tahmini kalan gün hesabı. Paylaşım penceresinde stok durumlarını ve ek bilgileri seçerek WhatsApp mesajı oluşturabilirsiniz. Sipariş/temin bekleyen malzemeler stok uyarılarına katılmaz.
 - **Bildirim Ayarları (`/bildirimler`):** Sarı/kırmızı uyarı saatleri, günlük hareket özeti, anlık eşik geçişleri, bildirim alıcıları ve push aboneliği.
-- **Ürünler (`/urunler`) ve Hareketler (`/hareketler`):** `Diğer` menüsünden ürün kataloğuna ve filtrelenebilir hareket geçmişine ulaşın.
+- **Malzemeler (`/malzemeler`) ve Hareketler (`/hareketler`):** `Diğer` menüsünden malzeme kataloğuna ve filtrelenebilir hareket geçmişine ulaşın. Eski `/urunler` bağlantısı yeni adrese yönlendirilir.
 - **Açık & Koyu Tema:** Sistem temasını otomatik algılar; üst çubuktaki düğmeden tek dokunuşla değiştirilebilir.
 - **Güvenlik:** Yetkiler ve stokun sıfırın altına düşmemesi Supabase RLS politikaları ve Postgres tetikleyicisi ile veritabanı seviyesinde korunur.
 
@@ -64,7 +64,7 @@ npx web-push generate-vapid-keys
    npx supabase link --project-ref <PROJE_REF>
    npx supabase db push
    ```
-   *(İlk başlangıç ürünlerini eklemek için `supabase/seed.sql` dosyasını SQL Editor'de çalıştırın ve kullanıcılarınızı Authentication → Users üzerinden oluşturup `public.profiles` tablosuna ekleyin.)*
+   *(İlk başlangıç malzemelerini eklemek için `supabase/seed.sql` dosyasını SQL Editor'de çalıştırın ve kullanıcılarınızı Authentication → Users üzerinden oluşturup `public.profiles` tablosuna ekleyin.)*
 2. Edge Function sırlarını tanımlayın ve fonksiyonu yayınlayın:
    ```powershell
    npx supabase secrets set VAPID_PUBLIC_KEY=<PUBLIC_KEY> VAPID_PRIVATE_KEY=<PRIVATE_KEY> VAPID_SUBJECT=mailto:yonetim@yurt.org CRON_SECRET=<RASTGELE_GIZLI_ANAHTAR>
@@ -85,7 +85,7 @@ Vercel projenizde şu ortam değişkenlerini tanımlayın. `CRON_SECRET` sunucu 
 - `STOCK_ALERTS_FUNCTION_URL` (Supabase Edge Function URL'si)
 - `CRON_SECRET` (Edge Function ve Vault'taki değerle aynı)
 
-Toplu ve tekli stok işlemlerindeki eşik geçişleri bu korumalı Edge Function'a anlık gönderilir. Gönderim geçici olarak başarısızsa kayıt silinmez; bildirim outbox kaydı sonraki zamanlanmış çalışmada yeniden denenir. Sipariş verildi olarak işaretlenen ürünler sarı/kırmızı uyarılara dahil edilmez. Depo ekranında **Tedarik geldi** seçildiğinde miktar girilirse stok girişi kaydedilir; boş bırakılırsa yalnızca sipariş durumu kaldırılır. Normal stok girişleri siparişi otomatik kapatmaz.
+Toplu ve tekli stok işlemlerindeki eşik geçişleri bu korumalı Edge Function'a anlık gönderilir. Gönderim geçici olarak başarısızsa kayıt silinmez; bildirim outbox kaydı sonraki zamanlanmış çalışmada yeniden denenir. Sipariş verildi olarak işaretlenen malzemeler sarı/kırmızı uyarılara dahil edilmez. Depo ekranında **Tedarik geldi** seçildiğinde miktar girilirse stok girişi kaydedilir; boş bırakılırsa yalnızca sipariş durumu kaldırılır. Normal stok girişleri siparişi otomatik kapatmaz.
 
 ---
 
@@ -93,14 +93,14 @@ Toplu ve tekli stok işlemlerindeki eşik geçişleri bu korumalı Edge Function
 
 ### Depo Sorumlusu
 1. Uygulamaya giriş yapın (`/depo` ekranı açılır).
-2. Ürün kartında **`+ Giriş`** (gelen malzeme) veya **`− Kullanım`** (günlük harcama) butonuna dokunun.
-3. **Sıvı ürünlerde** (sabun, çamaşır suyu vb.) açılan panelden yarım, 1, 2 veya 5 bidon hazır miktarını seçin ya da özel miktar girin.
+2. Malzeme kartında **`+ Giriş`** (gelen malzeme) veya **`− Kullanım`** (günlük harcama) butonuna dokunun.
+3. **Sıvı malzemelerde** (sabun, çamaşır suyu vb.) açılan panelden yarım, 1, 2 veya 5 bidon hazır miktarını seçin ya da özel miktar girin.
 4. Yanlış hareketi **Hareketler** sekmesinden silebilirsiniz. Her iki rol de hareketleri silebilir; silme stokun sıfırın altına düşmesine yol açacaksa veritabanı işlemi reddeder.
-5. Birden fazla ürünün girişini veya kullanımını **Toplu Giriş / Kullanım** ile tek kayıtta yapabilir, günün toplamlarını **Günlük** ekranında inceleyebilirsiniz.
+5. Birden fazla malzemenin girişini veya kullanımını **Toplu Giriş / Kullanım** ile tek kayıtta yapabilir, günün toplamlarını **Günlük** ekranında inceleyebilirsiniz.
 
 ### Yönetici
 1. Uygulamaya giriş yapın (`/yonetim` ekranı açılır).
 2. **Kritik → Azalıyor → Yeterli** listesinde mevcut stok ve tahmini kalan gün bilgisini görün.
-3. **Sipariş Listesi Paylaş** butonuyla eksik ürün listesini tek dokunuşla WhatsApp üzerinden paylaşın.
-4. **Ürünler** sekmesinden yeni ürün ekleyin, stok cinsini (`Sıvı` / `Adet-Koli-Paket`), birimini ve sarı/kırmızı uyarı eşiklerini güncelleyin. Ürün ekleme, düzenleme ve silme iki role de açıktır.
+3. **Sipariş Listesi Paylaş** butonuyla eksik malzeme listesini tek dokunuşla WhatsApp üzerinden paylaşın.
+4. **Malzemeler** sekmesinden yeni malzeme ekleyin, stok cinsini (`Sıvı` / `Adet-Koli-Paket`), birimini ve sarı/kırmızı uyarı eşiklerini güncelleyin. Malzeme ekleme, düzenleme ve silme iki role de açıktır.
 5. **iPhone / iPad Bildirimleri:** Safari'de Paylaş (↑) → **Ana Ekrana Ekle** yaptıktan sonra uygulamayı Ana Ekrandan açıp **Bildirimleri Aç** butonuna dokunun.

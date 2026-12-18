@@ -50,7 +50,7 @@ export function BatchMovementSheet({
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (entries.length === 0) {
-      setError('En az bir ürün için miktar girin.');
+      setError('En az bir malzeme için miktar girin.');
       return;
     }
 
@@ -60,7 +60,7 @@ export function BatchMovementSheet({
     });
     if (overdrawn) {
       const item = items.find((candidate) => candidate.id === overdrawn.itemId);
-      setError(`${item?.name ?? 'Ürün'} için çıkış miktarı stoktan fazla.`);
+      setError(`${item?.name ?? 'Malzeme'} için çıkış miktarı stoktan fazla.`);
       return;
     }
 
@@ -95,7 +95,7 @@ export function BatchMovementSheet({
               Toplu stok işlemi
             </h2>
             <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
-              Girilen ürünler tek seferde kaydedilir.
+              Girilen malzemeler tek seferde kaydedilir.
             </p>
           </div>
           <button
@@ -135,8 +135,8 @@ export function BatchMovementSheet({
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Ürünlerde ara..."
-          aria-label="Toplu işlem için ürün ara"
+          placeholder="Malzemelerde ara..."
+          aria-label="Toplu işlem için malzeme ara"
           className="mt-3 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm text-stone-900 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100"
         />
 
@@ -209,7 +209,7 @@ export function BatchMovementSheet({
           ))}
           {filteredItems.length === 0 ? (
             <p className="py-6 text-center text-sm text-stone-500 dark:text-stone-400">
-              Eşleşen ürün yok.
+              Eşleşen malzeme yok.
             </p>
           ) : null}
         </div>
@@ -237,7 +237,7 @@ export function BatchMovementSheet({
           disabled={isSaving || entries.length === 0}
           className="mt-3 min-h-12 w-full rounded-xl bg-teal-800 px-4 text-sm font-bold text-white disabled:opacity-50 dark:bg-teal-700"
         >
-          {isSaving ? 'Kaydediliyor...' : `Toplu Kaydet (${entries.length} ürün)`}
+          {isSaving ? 'Kaydediliyor...' : `Toplu Kaydet (${entries.length} malzeme)`}
         </button>
       </form>
     </div>

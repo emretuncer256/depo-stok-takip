@@ -69,7 +69,7 @@ export function ItemFormSheet({
     const red = Number(redInput.replace(',', '.'));
 
     if (!name.trim()) {
-      setError('Ürün adı girin.');
+      setError('Malzeme adı girin.');
       return;
     }
     if (!Number.isFinite(yellow) || !Number.isFinite(red) || yellow < 0 || red < 0) {
@@ -123,7 +123,7 @@ export function ItemFormSheet({
     const res = await onDelete(item.id);
     setIsSaving(false);
     if (!res.ok) {
-      setError(res.error ?? 'Ürün silinemedi.');
+      setError(res.error ?? 'Malzeme silinemedi.');
       return;
     }
     onClose();
@@ -144,7 +144,7 @@ export function ItemFormSheet({
             id="item-form-title"
             className="text-lg font-bold text-stone-900 dark:text-stone-50"
           >
-            {item ? 'Ürünü Düzenle' : 'Yeni Ürün Ekle'}
+            {item ? 'Malzemeyi Düzenle' : 'Yeni Malzeme Ekle'}
           </h2>
           <button
             type="button"
@@ -162,7 +162,7 @@ export function ItemFormSheet({
               htmlFor="item-name"
               className="text-sm font-semibold text-stone-800 dark:text-stone-200"
             >
-              Ürün Adı
+              Malzeme Adı
             </label>
             <input
               id="item-name"
@@ -268,7 +268,7 @@ export function ItemFormSheet({
           {item ? (
             <label className="flex min-h-12 cursor-pointer items-center justify-between rounded-xl border border-stone-200 bg-stone-50 px-4 dark:border-stone-700 dark:bg-stone-800/70">
               <span className="text-sm font-semibold text-stone-800 dark:text-stone-200">
-                Ürün Aktif (Depo listesinde görünsün)
+                Aktif malzeme (Depo listesinde görünsün)
               </span>
               <input
                 type="checkbox"
@@ -307,7 +307,7 @@ export function ItemFormSheet({
               {incomingStatus !== 'none' ? (
                 <>
                   <p className="text-xs leading-relaxed text-stone-600 dark:text-stone-400">
-                    Sipariş beklerken stok uyarıları durur. Ürün geldiğinde Depo ekranından tamamlayın.
+                    Sipariş beklerken stok uyarıları durur. Malzeme geldiğinde Depo ekranından tamamlayın.
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     <label className="flex flex-col gap-1 text-xs font-semibold text-stone-700 dark:text-stone-300">
@@ -365,7 +365,7 @@ export function ItemFormSheet({
             confirmDelete ? (
               <div className="rounded-2xl border border-red-300 bg-red-50 p-3 dark:border-red-900 dark:bg-red-950/50">
                 <p className="text-xs font-semibold text-red-900 dark:text-red-200">
-                  Bu ürün ve tüm geçmiş stok hareketleri kalıcı olarak silinecek.
+                  Bu malzeme ve tüm geçmiş stok hareketleri kalıcı olarak silinecek.
                   Emin misiniz?
                 </p>
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
@@ -394,7 +394,7 @@ export function ItemFormSheet({
                 onClick={() => setConfirmDelete(true)}
                 className="min-h-12 w-full rounded-xl border border-red-300 bg-red-50 px-4 text-sm font-bold text-red-800 active:bg-red-100 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
               >
-                Ürünü Sil
+                Malzemeyi Sil
               </button>
             )
           ) : null}

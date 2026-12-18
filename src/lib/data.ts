@@ -41,7 +41,7 @@ export async function fetchItemsWithStock(options?: {
     ]);
 
   if (itemsError) {
-    throw new Error(`Ürünler yüklenemedi: ${itemsError.message}`);
+    throw new Error(`Malzemeler yüklenemedi: ${itemsError.message}`);
   }
   if (levelsError) {
     throw new Error(`Stok seviyeleri yüklenemedi: ${levelsError.message}`);
@@ -136,7 +136,7 @@ export async function fetchRecentMovements(
     return {
       ...m,
       qty: Number(m.qty),
-      item_name: item?.name ?? 'Silinmiş / Bilinmeyen Ürün',
+      item_name: item?.name ?? 'Silinmiş / Bilinmeyen Malzeme',
       item_unit: item?.unit ?? 'adet',
       created_by_name: profileMap.get(m.created_by) ?? 'Kullanıcı',
     };

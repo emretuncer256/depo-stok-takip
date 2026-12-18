@@ -111,7 +111,7 @@ export function NotificationSettingsWorkspace({
       {isManager ? (
         <form onSubmit={handleSave} className="flex flex-col gap-3">
           <div className="rounded-2xl border border-teal-200 bg-teal-50 p-3 text-xs leading-relaxed text-teal-950 dark:border-teal-900 dark:bg-teal-950/40 dark:text-teal-100">
-            Varsayılanlar: sarı 09:00; kırmızı 09:00, 13:00 ve 18:00; işlem özeti 18:30. Saatler Türkiye saatidir. Tedarik bekleyen ürünler stok uyarılarına girmez.
+            Varsayılanlar: sarı 09:00; kırmızı 09:00, 13:00 ve 18:00; işlem özeti 18:30. Saatler Türkiye saatidir. Tedarik bekleyen malzemeler stok uyarılarına girmez.
           </div>
 
           <TimeList
@@ -136,7 +136,7 @@ export function NotificationSettingsWorkspace({
                 onChange={(event) => update('instant_red_enabled', event.target.checked)}
                 className="h-5 w-5 accent-red-700"
               />
-              Toplu işlem ürünü kırmızı seviyeye düşürürse haber ver
+              Toplu işlem malzemeyi kırmızı seviyeye düşürürse haber ver
             </label>
             <label className="flex min-h-11 items-center gap-3 text-sm text-stone-800 dark:text-stone-200">
               <input
@@ -145,7 +145,7 @@ export function NotificationSettingsWorkspace({
                 onChange={(event) => update('instant_yellow_enabled', event.target.checked)}
                 className="h-5 w-5 accent-amber-600"
               />
-              Toplu işlem ürünü sarı seviyeye düşürürse haber ver
+              Toplu işlem malzemeyi sarı seviyeye düşürürse haber ver
             </label>
           </fieldset>
 
