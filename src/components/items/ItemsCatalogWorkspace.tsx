@@ -16,6 +16,7 @@ interface ItemsCatalogWorkspaceProps {
 
 export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
   const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
   const [editingItem, setEditingItem] = useState<ItemWithStock | null | undefined>(
     undefined
   );
@@ -67,28 +68,84 @@ export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
         + Yeni Ürün Ekle
       </button>
 
-      <input
-        type="search"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Ürün ara..."
-        aria-label="Ürün ara"
-        className="min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-base text-stone-900 placeholder:text-stone-400 focus:border-teal-700 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500"
-      />
+      <div className="flex items-center gap-2">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Ürün ara..."
+          aria-label="Ürün ara"
+          className="min-h-12 min-w-0 flex-1 rounded-2xl border border-stone-300 bg-white px-4 text-base text-stone-900 placeholder:text-stone-400 focus:border-teal-700 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500"
+        />
+        <button
+          type="button"
+          onClick={() =>
+            setViewMode((mode) => (mode === 'list' ? 'grid' : 'list'))
+          }
+          aria-label={
+            viewMode === 'list'
+              ? 'Izgara görünümüne geç'
+              : 'Liste görünümüne geç'
+          }
+          aria-pressed={viewMode === 'grid'}
+          title={viewMode === 'list' ? 'Izgara görünümü' : 'Liste görünümü'}
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-700 transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800 dark:focus-visible:outline-teal-300"
+        >
+          {viewMode === 'list' ? (
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="h-5 w-5"
+            >
+              <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+              <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+              <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+              <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+            </svg>
+          ) : (
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="h-5 w-5"
+            >
+              <path strokeLinecap="round" d="M9 6h11M9 12h11M9 18h11" />
+              <circle cx="4" cy="6" r=".75" fill="currentColor" />
+              <circle cx="4" cy="12" r=".75" fill="currentColor" />
+              <circle cx="4" cy="18" r=".75" fill="currentColor" />
+            </svg>
+          )}
+        </button>
+      </div>
 
       {filtered.length === 0 ? (
         <div className="rounded-2xl border border-stone-200 bg-white p-6 text-center text-sm text-stone-600 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-400">
           Ürün bulunamadı.
         </div>
       ) : (
-        <div className="flex flex-col gap-2.5">
+        <div
+          className={
+            viewMode === 'list'
+              ? 'flex flex-col gap-2.5'
+              : 'grid grid-cols-2 gap-2.5'
+          }
+        >
           {filtered.map((item) => (
             <div
               key={item.id}
-              className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 shadow-xs ${
+              className={`rounded-2xl border shadow-xs ${
                 item.is_active
                   ? 'border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900'
                   : 'border-stone-200 bg-stone-50 opacity-70 dark:border-stone-800 dark:bg-stone-900/50'
+              } ${
+                viewMode === 'list'
+                  ? 'flex items-center justify-between gap-3 p-3.5'
+                  : 'flex h-full flex-col gap-3 p-3'
               }`}
             >
               <div className="min-w-0 flex-1">
@@ -105,7 +162,13 @@ export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-1 truncate text-base font-bold text-stone-900 dark:text-stone-50">
+                <p
+                  className={`mt-1 font-bold text-stone-900 dark:text-stone-50 ${
+                    viewMode === 'list'
+                      ? 'truncate text-base'
+                      : 'line-clamp-2 min-h-10 text-sm'
+                  }`}
+                >
                   {item.name}
                 </p>
                 <p className="text-xs text-stone-600 dark:text-stone-400">
@@ -117,7 +180,9 @@ export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
               <button
                 type="button"
                 onClick={() => setEditingItem(item)}
-                className="min-h-12 shrink-0 rounded-xl border border-stone-300 bg-stone-50 px-4 text-xs font-bold text-stone-900 active:bg-stone-200 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100"
+                className={`min-h-12 rounded-xl border border-stone-300 bg-stone-50 text-xs font-bold text-stone-900 active:bg-stone-200 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 ${
+                  viewMode === 'list' ? 'shrink-0 px-4' : 'mt-auto w-full px-2'
+                }`}
               >
                 Düzenle
               </button>

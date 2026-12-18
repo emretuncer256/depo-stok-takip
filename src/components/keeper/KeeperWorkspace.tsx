@@ -15,6 +15,7 @@ type FilterMode = 'all' | 'low' | 'liquid' | 'standard';
 
 export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
   const [filter, setFilter] = useState<FilterMode>('all');
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
   const [search, setSearch] = useState('');
   const [sheetState, setSheetState] = useState<{
     item: ItemWithStock;
@@ -85,24 +86,70 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
         className="min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-base text-stone-900 placeholder:text-stone-400 focus:border-teal-700 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500"
       />
 
-      <div className="flex gap-2 overflow-x-auto pb-0.5">
-        {filterChips.map((chip) => {
-          const active = filter === chip.id;
-          return (
-            <button
-              key={chip.id}
-              type="button"
-              onClick={() => setFilter(chip.id)}
-              className={`min-h-10 shrink-0 rounded-full border px-3.5 text-xs font-bold transition-colors ${
-                active
-                  ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
-                  : 'border-stone-300 bg-white text-stone-700 active:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300'
-              }`}
+      <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-0.5">
+          {filterChips.map((chip) => {
+            const active = filter === chip.id;
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={() => setFilter(chip.id)}
+                className={`min-h-10 shrink-0 rounded-full border px-3.5 text-xs font-bold transition-colors ${
+                  active
+                    ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
+                    : 'border-stone-300 bg-white text-stone-700 active:bg-stone-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300'
+                }`}
+              >
+                {chip.label}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={() =>
+            setViewMode((mode) => (mode === 'list' ? 'grid' : 'list'))
+          }
+          aria-label={
+            viewMode === 'list'
+              ? 'Izgara görünümüne geç'
+              : 'Liste görünümüne geç'
+          }
+          aria-pressed={viewMode === 'grid'}
+          title={viewMode === 'list' ? 'Izgara görünümü' : 'Liste görünümü'}
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-stone-300 bg-white text-stone-700 transition-colors hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:bg-stone-800 dark:focus-visible:outline-teal-300"
+        >
+          {viewMode === 'list' ? (
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="h-5 w-5"
             >
-              {chip.label}
-            </button>
-          );
-        })}
+              <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+              <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+              <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+              <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+            </svg>
+          ) : (
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="h-5 w-5"
+            >
+              <path strokeLinecap="round" d="M9 6h11M9 12h11M9 18h11" />
+              <circle cx="4" cy="6" r=".75" fill="currentColor" />
+              <circle cx="4" cy="12" r=".75" fill="currentColor" />
+              <circle cx="4" cy="18" r=".75" fill="currentColor" />
+            </svg>
+          )}
+        </button>
       </div>
 
       {filteredItems.length === 0 ? (
@@ -110,7 +157,13 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
           Eşleşen aktif ürün bulunamadı.
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div
+          className={
+            viewMode === 'list'
+              ? 'flex flex-col gap-3'
+              : 'grid grid-cols-2 gap-2.5'
+          }
+        >
           {filteredItems.map((item) => {
             const targetScale = Math.max(item.yellow_threshold * 1.5, 1);
             const fillPct = Math.min(
@@ -127,9 +180,15 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
             return (
               <article
                 key={item.id}
-                className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs dark:border-stone-800 dark:bg-stone-900"
+                className={`rounded-2xl border border-stone-200 bg-white shadow-xs dark:border-stone-800 dark:bg-stone-900 ${
+                  viewMode === 'list' ? 'p-4' : 'flex h-full flex-col p-3'
+                }`}
               >
-                <div className="flex items-start justify-between gap-3">
+                <div
+                  className={`flex items-start justify-between gap-3 ${
+                    viewMode === 'grid' ? 'flex-col' : ''
+                  }`}
+                >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <StatusBadge status={item.status} />
@@ -143,13 +202,23 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
                         {STOCK_KIND_LABELS[item.stock_kind]}
                       </span>
                     </div>
-                    <h2 className="mt-1.5 text-base font-bold leading-snug text-stone-900 dark:text-stone-50">
+                    <h2
+                      className={`mt-1.5 font-bold leading-snug text-stone-900 dark:text-stone-50 ${
+                        viewMode === 'grid'
+                          ? 'line-clamp-2 min-h-10 text-sm'
+                          : 'text-base'
+                      }`}
+                    >
                       {item.name}
                     </h2>
                   </div>
 
                   <div className="shrink-0 text-right">
-                    <div className="text-2xl font-black leading-none tracking-tight text-stone-950 dark:text-stone-50">
+                    <div
+                      className={`font-black leading-none tracking-tight text-stone-950 dark:text-stone-50 ${
+                        viewMode === 'grid' ? 'text-xl' : 'text-2xl'
+                      }`}
+                    >
                       {formatQty(item.current_stock)}
                     </div>
                     <div className="mt-1 text-xs font-bold uppercase text-stone-500 dark:text-stone-400">
@@ -166,11 +235,15 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
                   />
                 </div>
 
-                <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+                <div
+                  className={`grid grid-cols-2 gap-2.5 ${
+                    viewMode === 'grid' ? 'mt-auto pt-3' : 'mt-3.5'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => setSheetState({ item, type: 'in' })}
-                    className="min-h-12 rounded-xl bg-teal-800 px-4 text-sm font-bold text-white shadow-xs active:bg-teal-900 dark:bg-teal-700 dark:active:bg-teal-800"
+                    className={`min-h-12 rounded-xl bg-teal-800 text-sm font-bold text-white shadow-xs active:bg-teal-900 dark:bg-teal-700 dark:active:bg-teal-800 ${viewMode === 'grid' ? 'px-1.5 text-xs' : 'px-4'}`}
                   >
                     + Giriş
                   </button>
@@ -178,7 +251,7 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
                     type="button"
                     disabled={item.current_stock <= 0}
                     onClick={() => setSheetState({ item, type: 'out' })}
-                    className="min-h-12 rounded-xl border border-amber-300 bg-amber-50 px-4 text-sm font-bold text-amber-950 active:bg-amber-100 disabled:border-stone-200 disabled:bg-stone-100 disabled:text-stone-400 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200 dark:disabled:border-stone-800 dark:disabled:bg-stone-800/50 dark:disabled:text-stone-600"
+                    className={`min-h-12 rounded-xl border border-amber-300 bg-amber-50 text-sm font-bold text-amber-950 active:bg-amber-100 disabled:border-stone-200 disabled:bg-stone-100 disabled:text-stone-400 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200 dark:disabled:border-stone-800 dark:disabled:bg-stone-800/50 dark:disabled:text-stone-600 ${viewMode === 'grid' ? 'px-1 text-xs' : 'px-4'}`}
                   >
                     − Kullanım
                   </button>
