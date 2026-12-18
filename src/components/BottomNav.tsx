@@ -55,8 +55,8 @@ export function BottomNav({ criticalCount = null }: BottomNavProps) {
       ),
     },
     {
-      href: '/hareketler',
-      label: 'Hareketler',
+      href: '/gunluk',
+      label: 'Günlük',
       badge: null,
       icon: (
         <svg
@@ -70,14 +70,14 @@ export function BottomNav({ criticalCount = null }: BottomNavProps) {
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
-            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+            d="M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 012 2v13a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"
           />
         </svg>
       ),
     },
     {
-      href: '/urunler',
-      label: 'Ürünler',
+      href: '/diger',
+      label: 'Diğer',
       badge: null,
       icon: (
         <svg
@@ -91,8 +91,11 @@ export function BottomNav({ criticalCount = null }: BottomNavProps) {
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
-            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+            d="M5 12h.01M12 12h.01M19 12h.01"
           />
+          <circle cx="5" cy="12" r="2" />
+          <circle cx="12" cy="12" r="2" />
+          <circle cx="19" cy="12" r="2" />
         </svg>
       ),
     },
@@ -105,7 +108,10 @@ export function BottomNav({ criticalCount = null }: BottomNavProps) {
     >
       <div className="mx-auto grid w-full max-w-lg grid-cols-4 gap-1 px-2 py-1.5">
         {items.map((item) => {
-          const isActive = pathname === item.href;
+          const isMoreRoute =
+            item.href === '/diger' &&
+            ['/diger', '/bildirimler', '/urunler', '/hareketler'].includes(pathname);
+          const isActive = pathname === item.href || isMoreRoute;
           return (
             <Link
               key={item.href}

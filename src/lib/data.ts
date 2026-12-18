@@ -1,7 +1,13 @@
 import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { attachStockLevels, sortItemsByPriority } from '@/lib/stock';
-import type { Item, ItemWithStock, Movement, StockLevel } from '@/lib/types';
+import type {
+  Item,
+  ItemWithStock,
+  Movement,
+  NotificationSettings,
+  StockLevel,
+} from '@/lib/types';
 
 export interface RecentMovementView extends Movement {
   item_name: string;
@@ -17,7 +23,7 @@ export async function fetchItemsWithStock(options?: {
 
   let itemsQuery = supabase
     .from('items')
-    .select('id, name, stock_kind, unit, yellow_threshold, red_threshold, is_active, created_at')
+    .select('id, name, stock_kind, unit, yellow_threshold, red_threshold, is_active, incoming_status, incoming_qty, incoming_expected_date, incoming_note, created_at')
     .order('name', { ascending: true });
 
   if (options?.activeOnly) {
@@ -50,9 +56,9 @@ export async function fetchCriticalItemCount(): Promise<number> {
   const [{ data: items }, { data: levels }] = await Promise.all([
     supabase
       .from('items')
-      .select('id, red_threshold')
+      .select('id, red_threshold, incoming_status')
       .eq('is_active', true)
-      .returns<Pick<Item, 'id' | 'red_threshold'>[]>(),
+      .returns<Pick<Item, 'id' | 'red_threshold' | 'incoming_status'>[]>(),
     supabase
       .from('stock_levels')
       .select('item_id, current_stock')
@@ -64,9 +70,27 @@ export async function fetchCriticalItemCount(): Promise<number> {
   );
 
   return (items ?? []).reduce((count, item) => {
+    if (item.incoming_status !== 'none') return count;
     const currentStock = stockByItem.get(item.id) ?? 0;
     return currentStock < Number(item.red_threshold) ? count + 1 : count;
   }, 0);
+}
+
+export async function fetchNotificationSettings(): Promise<NotificationSettings> {
+  await connection();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('notification_settings')
+    .select(
+      'yellow_alert_times, red_alert_times, activity_digest_enabled, activity_digest_time, instant_yellow_enabled, instant_red_enabled, notify_managers, notify_keepers'
+    )
+    .eq('id', true)
+    .single<NotificationSettings>();
+
+  if (error || !data) {
+    throw new Error(`Bildirim ayarları yüklenemedi: ${error?.message ?? 'kayıt bulunamadı'}`);
+  }
+  return data;
 }
 
 export async function fetchRecentMovements(
@@ -77,7 +101,7 @@ export async function fetchRecentMovements(
 
   const { data: movements, error } = await supabase
     .from('movements')
-    .select('id, item_id, qty, type, note, created_by, created_at')
+    .select('id, item_id, qty, type, note, created_by, created_at, batch_id')
     .order('created_at', { ascending: false })
     .limit(limit)
     .returns<Movement[]>();

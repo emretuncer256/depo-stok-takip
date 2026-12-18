@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { requireAuthenticatedUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
-import type { ItemUnit, StockKind } from '@/lib/types';
+import type { IncomingStatus, ItemUnit, StockKind } from '@/lib/types';
 
 export interface SaveItemInput {
   id?: string;
@@ -13,13 +13,20 @@ export interface SaveItemInput {
   yellow_threshold: number;
   red_threshold: number;
   is_active: boolean;
+  incoming_status: IncomingStatus;
+  incoming_qty: number | null;
+  incoming_expected_date: string | null;
+  incoming_note: string | null;
 }
 
 function revalidateAllViews() {
   revalidatePath('/depo');
   revalidatePath('/yonetim');
   revalidatePath('/hareketler');
+  revalidatePath('/gunluk');
   revalidatePath('/urunler');
+  revalidatePath('/diger');
+  revalidatePath('/bildirimler');
 }
 
 export async function saveItemAction(
@@ -46,6 +53,32 @@ export async function saveItemAction(
     };
   }
 
+  const incomingQty =
+    input.incoming_qty === null || input.incoming_qty === undefined
+      ? null
+      : Math.round(Number(input.incoming_qty) * 100) / 100;
+  if (
+    input.incoming_status !== 'none' &&
+    incomingQty !== null &&
+    (!Number.isFinite(incomingQty) || incomingQty <= 0)
+  ) {
+    return { ok: false, error: 'Beklenen tedarik miktarı sıfırdan büyük olmalı.' };
+  }
+  const incoming =
+    input.incoming_status === 'none'
+      ? {
+          incoming_status: 'none' as const,
+          incoming_qty: null,
+          incoming_expected_date: null,
+          incoming_note: null,
+        }
+      : {
+          incoming_status: input.incoming_status,
+          incoming_qty: incomingQty,
+          incoming_expected_date: input.incoming_expected_date || null,
+          incoming_note: input.incoming_note?.trim() || null,
+        };
+
   const supabase = await createClient();
 
   if (input.id) {
@@ -58,6 +91,7 @@ export async function saveItemAction(
         yellow_threshold: yellow,
         red_threshold: red,
         is_active: input.is_active,
+        ...incoming,
       })
       .eq('id', input.id);
 
@@ -72,6 +106,7 @@ export async function saveItemAction(
       yellow_threshold: yellow,
       red_threshold: red,
       is_active: input.is_active,
+      ...incoming,
     });
 
     if (error) {

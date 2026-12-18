@@ -156,6 +156,14 @@ export function ItemsCatalogWorkspace({ items }: ItemsCatalogWorkspaceProps) {
                   <span className="rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-bold text-teal-900 dark:bg-teal-950/70 dark:text-teal-200">
                     Stok: {formatQty(item.current_stock)} {item.unit}
                   </span>
+                  {item.incoming_status !== 'none' ? (
+                    <span className="rounded-md bg-sky-100 px-2 py-0.5 text-[11px] font-bold text-sky-950 dark:bg-sky-950/70 dark:text-sky-200">
+                      {item.incoming_status === 'ordered' ? 'Sipariş yolda' : 'Temin edildi'}
+                      {item.incoming_qty !== null
+                        ? ` · ${formatQty(item.incoming_qty)} ${item.unit}`
+                        : ''}
+                    </span>
+                  ) : null}
                   {!item.is_active ? (
                     <span className="rounded-md bg-stone-200 px-2 py-0.5 text-[11px] font-bold text-stone-700 dark:bg-stone-800 dark:text-stone-400">
                       Pasif

@@ -6,6 +6,8 @@ export type ItemUnit = 'adet' | 'paket' | 'koli' | 'bidon';
 
 export type MovementType = 'in' | 'out' | 'adjust';
 
+export type IncomingStatus = 'none' | 'ordered' | 'procured';
+
 export type StockStatus = 'red' | 'yellow' | 'green';
 
 export interface Profile {
@@ -23,6 +25,10 @@ export interface Item {
   yellow_threshold: number;
   red_threshold: number;
   is_active: boolean;
+  incoming_status: IncomingStatus;
+  incoming_qty: number | null;
+  incoming_expected_date: string | null;
+  incoming_note: string | null;
   created_at: string;
 }
 
@@ -34,6 +40,7 @@ export interface Movement {
   note: string | null;
   created_by: string;
   created_at: string;
+  batch_id: string;
 }
 
 export interface StockLevel {
@@ -48,4 +55,15 @@ export interface ItemWithStock extends Item {
   avg_daily_usage: number;
   days_left: number | null;
   status: StockStatus;
+}
+
+export interface NotificationSettings {
+  yellow_alert_times: string[];
+  red_alert_times: string[];
+  activity_digest_enabled: boolean;
+  activity_digest_time: string;
+  instant_yellow_enabled: boolean;
+  instant_red_enabled: boolean;
+  notify_managers: boolean;
+  notify_keepers: boolean;
 }

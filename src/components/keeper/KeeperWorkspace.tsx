@@ -1,8 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { recordMovementAction } from '@/app/actions/keeper';
+import {
+  recordMovementAction,
+  recordMovementBatchAction,
+} from '@/app/actions/keeper';
 import { MovementSheet } from '@/components/keeper/MovementSheet';
+import { BatchMovementSheet } from '@/components/keeper/BatchMovementSheet';
 import { StatusBadge } from '@/components/StatusBadge';
 import { formatQty, STOCK_KIND_LABELS } from '@/lib/stock';
 import type { ItemWithStock, MovementType } from '@/lib/types';
@@ -21,6 +25,7 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
     item: ItemWithStock;
     type: MovementType;
   } | null>(null);
+  const [showBatchSheet, setShowBatchSheet] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const filteredItems = items.filter((item) => {
@@ -56,6 +61,18 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
     return res;
   }
 
+  async function handleBatchRecord(payload: {
+    type: 'in' | 'out';
+    entries: { itemId: string; amount: number }[];
+    note?: string;
+  }) {
+    const res = await recordMovementBatchAction(payload);
+    if (res.ok) {
+      showToast(`${payload.entries.length} ürünün toplu işlemi kaydedildi.`);
+    }
+    return res;
+  }
+
   const filterChips: { id: FilterMode; label: string }[] = [
     { id: 'all', label: `Tümü (${items.length})` },
     {
@@ -85,6 +102,14 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
         aria-label="Ürün ara"
         className="min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-base text-stone-900 placeholder:text-stone-400 focus:border-teal-700 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500"
       />
+
+      <button
+        type="button"
+        onClick={() => setShowBatchSheet(true)}
+        className="min-h-12 w-full rounded-2xl border border-teal-800 bg-teal-50 px-4 text-sm font-bold text-teal-950 active:bg-teal-100 dark:border-teal-700 dark:bg-teal-950/50 dark:text-teal-100"
+      >
+        Toplu Giriş / Kullanım
+      </button>
 
       <div className="flex min-w-0 items-center gap-2">
         <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-0.5">
@@ -268,6 +293,13 @@ export function KeeperWorkspace({ items }: KeeperWorkspaceProps) {
           initialType={sheetState.type}
           onClose={() => setSheetState(null)}
           onSubmit={handleRecord}
+        />
+      ) : null}
+      {showBatchSheet ? (
+        <BatchMovementSheet
+          items={items.filter((item) => item.is_active)}
+          onClose={() => setShowBatchSheet(false)}
+          onSubmit={handleBatchRecord}
         />
       ) : null}
     </div>

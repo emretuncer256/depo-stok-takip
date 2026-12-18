@@ -7,14 +7,12 @@ import { requireAuthenticatedUser } from '@/lib/auth';
 import { fetchItemsWithStock } from '@/lib/data';
 
 async function ManagerData({
-  isManagerRole,
   itemsPromise,
 }: {
-  isManagerRole: boolean;
   itemsPromise: ReturnType<typeof fetchItemsWithStock>;
 }) {
   const items = await itemsPromise;
-  return <ManagerWorkspace items={items} isManagerRole={isManagerRole} />;
+  return <ManagerWorkspace items={items} />;
 }
 
 export default async function ManagerPage() {
@@ -32,10 +30,7 @@ export default async function ManagerPage() {
       }
     >
       <Suspense fallback={<WorkspaceLoading label="Özet verileri yükleniyor" compact />}>
-        <ManagerData
-          isManagerRole={profile.role === 'manager'}
-          itemsPromise={itemsPromise}
-        />
+        <ManagerData itemsPromise={itemsPromise} />
       </Suspense>
     </AppShell>
   );

@@ -158,7 +158,9 @@ export function buildAlertDigests(items: ItemWithStock[]): {
   red: AlertDigest | null;
   yellow: AlertDigest | null;
 } {
-  const active = items.filter((item) => item.is_active);
+  const active = items.filter(
+    (item) => item.is_active && item.incoming_status === 'none'
+  );
   const redItems = active.filter((item) => item.status === 'red');
   const yellowItems = active.filter((item) => item.status === 'yellow');
 
@@ -190,39 +192,108 @@ export function buildAlertDigests(items: ItemWithStock[]): {
   };
 }
 
-export function buildOrderListText(
+export interface StockShareOptions {
+  statuses: StockStatus[];
+  includeStock: boolean;
+  includeThresholds: boolean;
+  includeDaysLeft: boolean;
+  includeIncoming: boolean;
+}
+
+export function buildStockShareText(
   items: ItemWithStock[],
+  options: StockShareOptions,
   now: Date = new Date()
 ): string {
-  const active = sortItemsByPriority(items.filter((i) => i.is_active));
-  const redItems = active.filter((i) => i.status === 'red');
-  const yellowItems = active.filter((i) => i.status === 'yellow');
-
+  const active = sortItemsByPriority(items.filter((item) => item.is_active));
   const dateStr = now.toLocaleDateString('tr-TR', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
+    timeZone: 'Europe/Istanbul',
   });
+  const lines = [`Yurt Depo Stok Durumu (${dateStr})`];
+  const statusMeta: { status: StockStatus; title: string }[] = [
+    { status: 'red', title: 'KRİTİK' },
+    { status: 'yellow', title: 'AZALIYOR' },
+    { status: 'green', title: 'YETERLİ' },
+  ];
+  let listedCount = 0;
 
-  if (redItems.length === 0 && yellowItems.length === 0) {
-    return `Yurt Depo Sipariş Listesi (${dateStr})\nTüm ürünlerin stoğu yeterli.`;
-  }
+  for (const group of statusMeta) {
+    if (!options.statuses.includes(group.status)) continue;
+    const groupItems = active.filter(
+      (item) =>
+        item.incoming_status === 'none' && item.status === group.status
+    );
+    if (groupItems.length === 0) continue;
 
-  const lines: string[] = [`Yurt Depo Sipariş Listesi (${dateStr})`];
-
-  if (redItems.length > 0) {
-    lines.push('', 'KRİTİK:');
-    for (const item of redItems) {
-      lines.push(`- ${item.name}: ${formatQty(item.current_stock)} ${item.unit}`);
+    lines.push('', `${group.title} (${groupItems.length}):`);
+    for (const item of groupItems) {
+      const details: string[] = [];
+      if (options.includeStock) {
+        details.push(`${formatQty(item.current_stock)} ${item.unit}`);
+      }
+      if (options.includeThresholds) {
+        details.push(
+          `eşik sarı ${formatQty(item.yellow_threshold)}, kırmızı ${formatQty(item.red_threshold)} ${item.unit}`
+        );
+      }
+      if (options.includeDaysLeft && item.days_left !== null) {
+        details.push(`tahmini ${formatQty(item.days_left)} gün`);
+      }
+      lines.push(`- ${item.name}${details.length ? `: ${details.join(' · ')}` : ''}`);
+      listedCount++;
     }
   }
 
-  if (yellowItems.length > 0) {
-    lines.push('', 'AZALIYOR:');
-    for (const item of yellowItems) {
-      lines.push(`- ${item.name}: ${formatQty(item.current_stock)} ${item.unit}`);
+  if (options.includeIncoming) {
+    const incomingItems = active.filter(
+      (item) => item.incoming_status !== 'none'
+    );
+    if (incomingItems.length > 0) {
+      lines.push('', `TEDARİK BEKLENİYOR (${incomingItems.length}):`);
+      for (const item of incomingItems) {
+        const details = [
+          item.incoming_status === 'ordered' ? 'Sipariş verildi' : 'Temin edildi',
+        ];
+        if (options.includeStock) {
+          details.push(`mevcut stok ${formatQty(item.current_stock)} ${item.unit}`);
+        }
+        if (item.incoming_qty !== null) {
+          details.push(`beklenen ${formatQty(item.incoming_qty)} ${item.unit}`);
+        }
+        if (item.incoming_expected_date) {
+          details.push(
+            `beklenen tarih ${new Date(`${item.incoming_expected_date}T12:00:00`).toLocaleDateString('tr-TR')}`
+          );
+        }
+        lines.push(`- ${item.name}: ${details.join(' · ')}`);
+        listedCount++;
+      }
     }
+  }
+
+  if (listedCount === 0) {
+    lines.push('', 'Seçilen ölçütlerde ürün bulunamadı.');
   }
 
   return lines.join('\n');
+}
+
+export function buildOrderListText(
+  items: ItemWithStock[],
+  now: Date = new Date()
+): string {
+  return buildStockShareText(
+    items,
+    {
+      statuses: ['red', 'yellow'],
+      includeStock: true,
+      includeThresholds: false,
+      includeDaysLeft: false,
+      includeIncoming: false,
+    },
+    now
+  ).replace('Yurt Depo Stok Durumu', 'Yurt Depo Sipariş Listesi');
 }

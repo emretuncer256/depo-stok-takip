@@ -1,10 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { PwaInstallAndPushCard } from '@/components/pwa/PwaInstallAndPushCard';
 import { StatusBadge } from '@/components/StatusBadge';
 import {
-  buildOrderListText,
+  buildStockShareText,
   formatQty,
   STOCK_KIND_LABELS,
 } from '@/lib/stock';
@@ -12,7 +11,6 @@ import type { ItemWithStock, StockStatus } from '@/lib/types';
 
 interface ManagerWorkspaceProps {
   items: ItemWithStock[];
-  isManagerRole: boolean;
 }
 
 const GROUP_META: {
@@ -46,15 +44,25 @@ function formatDaysLeft(item: ItemWithStock): string {
 
 export function ManagerWorkspace({
   items,
-  isManagerRole,
 }: ManagerWorkspaceProps) {
   const [orderPreviewText, setOrderPreviewText] = useState<string | null>(null);
+  const [shareOptions, setShareOptions] = useState({
+    red: true,
+    yellow: true,
+    green: false,
+    stock: true,
+    thresholds: false,
+    daysLeft: false,
+    incoming: true,
+  });
   const [toast, setToast] = useState<string | null>(null);
 
   const activeItems = items.filter((i) => i.is_active);
-  const redCount = activeItems.filter((i) => i.status === 'red').length;
-  const yellowCount = activeItems.filter((i) => i.status === 'yellow').length;
-  const greenCount = activeItems.filter((i) => i.status === 'green').length;
+  const alertItems = activeItems.filter((item) => item.incoming_status === 'none');
+  const incomingItems = activeItems.filter((item) => item.incoming_status !== 'none');
+  const redCount = alertItems.filter((i) => i.status === 'red').length;
+  const yellowCount = alertItems.filter((i) => i.status === 'yellow').length;
+  const greenCount = alertItems.filter((i) => i.status === 'green').length;
 
   function showToast(text: string) {
     setToast(text);
@@ -63,34 +71,42 @@ export function ManagerWorkspace({
     }, 3000);
   }
 
-  async function handleShareOrderList() {
-    const text = buildOrderListText(activeItems);
+  function handlePrepareShare() {
+    setOrderPreviewText(createShareText(shareOptions));
+  }
 
-    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-      try {
-        await navigator.share({
-          title: 'Yurt Depo Sipariş Listesi',
-          text,
-        });
-        return;
-      } catch (err) {
-        if ((err as Error).name === 'AbortError') return;
-      }
-    }
+  function createShareText(options: typeof shareOptions) {
+    return buildStockShareText(activeItems, {
+      statuses: [
+        ...(options.red ? ['red' as const] : []),
+        ...(options.yellow ? ['yellow' as const] : []),
+        ...(options.green ? ['green' as const] : []),
+      ],
+      includeStock: options.stock,
+      includeThresholds: options.thresholds,
+      includeDaysLeft: options.daysLeft,
+      includeIncoming: options.incoming,
+    });
+  }
 
-    try {
-      await navigator.clipboard.writeText(text);
-      showToast('Sipariş listesi panoya kopyalandı.');
-    } catch {
-      // Clipboard may be blocked on non-HTTPS; preview modal still lets user copy
-    }
-    setOrderPreviewText(text);
+  function changeShareOption(key: keyof typeof shareOptions, checked: boolean) {
+    const next = { ...shareOptions, [key]: checked };
+    setShareOptions(next);
+    if (orderPreviewText !== null) setOrderPreviewText(createShareText(next));
+  }
+
+  function handleWhatsAppShare() {
+    if (!orderPreviewText) return;
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(orderPreviewText)}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+    setOrderPreviewText(null);
   }
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pt-4">
-      <PwaInstallAndPushCard showPushControls={isManagerRole} />
-
       {toast ? (
         <div
           role="status"
@@ -130,10 +146,10 @@ export function ManagerWorkspace({
 
       <button
         type="button"
-        onClick={handleShareOrderList}
+        onClick={handlePrepareShare}
         className="min-h-13 w-full rounded-2xl bg-teal-800 px-5 text-base font-bold text-white shadow-sm active:bg-teal-900 dark:bg-teal-700"
       >
-        Sipariş Listesi Paylaş ({redCount + yellowCount})
+        Stok Durumunu Paylaş
       </button>
 
       {activeItems.length === 0 ? (
@@ -144,7 +160,7 @@ export function ManagerWorkspace({
       ) : (
         <div className="flex flex-col gap-5">
           {GROUP_META.map((group) => {
-            const groupItems = activeItems.filter(
+            const groupItems = alertItems.filter(
               (i) => i.status === group.status
             );
             if (groupItems.length === 0) return null;
@@ -207,6 +223,48 @@ export function ManagerWorkspace({
         </div>
       )}
 
+      {incomingItems.length > 0 ? (
+        <section className="flex flex-col gap-2">
+          <h2 className="px-1 text-sm font-extrabold text-sky-900 dark:text-sky-200">
+            Tedarik bekleniyor ({incomingItems.length})
+          </h2>
+          {incomingItems.map((item) => (
+            <article
+              key={item.id}
+              className="rounded-2xl border border-sky-200 bg-sky-50 p-3.5 dark:border-sky-900 dark:bg-sky-950/40"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-stone-900 dark:text-stone-100">
+                    {item.name}
+                  </p>
+                  <p className="mt-1 text-xs text-sky-950 dark:text-sky-200">
+                    {item.incoming_status === 'ordered' ? 'Sipariş verildi' : 'Temin edildi'}
+                    {item.incoming_qty !== null
+                      ? ` · Beklenen ${formatQty(item.incoming_qty)} ${item.unit}`
+                      : ''}
+                    {item.incoming_expected_date
+                      ? ` · ${new Date(`${item.incoming_expected_date}T12:00:00`).toLocaleDateString('tr-TR')}`
+                      : ''}
+                  </p>
+                  {item.incoming_note ? (
+                    <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
+                      {item.incoming_note}
+                    </p>
+                  ) : null}
+                </div>
+                <p className="shrink-0 text-right text-sm font-bold text-stone-800 dark:text-stone-200">
+                  {formatQty(item.current_stock)} {item.unit}
+                  <span className="block text-[11px] font-medium text-stone-500 dark:text-stone-400">
+                    mevcut stok
+                  </span>
+                </p>
+              </div>
+            </article>
+          ))}
+        </section>
+      ) : null}
+
       {orderPreviewText !== null ? (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-stone-950/60 backdrop-blur-[2px] sm:items-center"
@@ -220,7 +278,7 @@ export function ManagerWorkspace({
                 id="order-list-title"
                 className="text-lg font-bold text-stone-900 dark:text-stone-50"
               >
-                Sipariş Listesi
+                Stok mesajı
               </h2>
               <button
                 type="button"
@@ -230,24 +288,56 @@ export function ManagerWorkspace({
                 ✕
               </button>
             </div>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              {([
+                ['red', 'Kırmızı ürünler'],
+                ['yellow', 'Sarı ürünler'],
+                ['green', 'Yeterli stok'],
+                ['stock', 'Mevcut miktar'],
+                ['thresholds', 'Uyarı eşikleri'],
+                ['daysLeft', 'Tahmini kalan gün'],
+                ['incoming', 'Tedarik bilgisi'],
+              ] as const).map(([key, label]) => (
+                <label
+                  key={key}
+                  className="flex min-h-11 items-center gap-2 rounded-xl border border-stone-200 px-3 text-xs font-semibold text-stone-700 dark:border-stone-700 dark:text-stone-300"
+                >
+                  <input
+                    type="checkbox"
+                    checked={shareOptions[key]}
+                    onChange={(event) => changeShareOption(key, event.target.checked)}
+                    className="h-4 w-4 accent-teal-800"
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
             <pre className="mt-3 max-h-72 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-stone-200 bg-stone-50 p-4 font-sans text-sm text-stone-900 dark:border-stone-800 dark:bg-stone-950 dark:text-stone-100">
               {orderPreviewText}
             </pre>
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(orderPreviewText);
-                  showToast('Sipariş listesi panoya kopyalandı.');
-                } catch {
-                  // Ignore clipboard failures
-                }
-                setOrderPreviewText(null);
-              }}
-              className="mt-4 min-h-12 w-full rounded-xl bg-teal-800 px-4 text-sm font-bold text-white active:bg-teal-900 dark:bg-teal-700"
-            >
-              Kopyala ve Kapat
-            </button>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(orderPreviewText);
+                    showToast('Mesaj panoya kopyalandı.');
+                  } catch {
+                    showToast('Mesaj kopyalanamadı.');
+                  }
+                }}
+                className="min-h-12 rounded-xl border border-stone-300 bg-stone-50 px-3 text-xs font-bold text-stone-800 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200"
+              >
+                Metni Kopyala
+              </button>
+              <button
+                type="button"
+                onClick={handleWhatsAppShare}
+                className="min-h-12 rounded-xl bg-[#25D366] px-3 text-xs font-bold text-[#073B1A]"
+              >
+                WhatsApp&apos;ta Gönder
+              </button>
+            </div>
           </div>
         </div>
       ) : null}

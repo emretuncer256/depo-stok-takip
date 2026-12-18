@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { SaveItemInput } from '@/app/actions/manager';
-import type { ItemUnit, ItemWithStock, StockKind } from '@/lib/types';
+import type { IncomingStatus, ItemUnit, ItemWithStock, StockKind } from '@/lib/types';
 
 interface ItemFormSheetProps {
   item: ItemWithStock | null;
@@ -34,6 +34,18 @@ export function ItemFormSheet({
   );
   const [redInput, setRedInput] = useState(String(item?.red_threshold ?? 2));
   const [isActive, setIsActive] = useState(item?.is_active ?? true);
+  const [incomingStatus, setIncomingStatus] = useState<IncomingStatus>(
+    item?.incoming_status ?? 'none'
+  );
+  const [incomingQty, setIncomingQty] = useState(
+    item?.incoming_qty === null || item?.incoming_qty === undefined
+      ? ''
+      : String(item.incoming_qty)
+  );
+  const [incomingDate, setIncomingDate] = useState(
+    item?.incoming_expected_date ?? ''
+  );
+  const [incomingNote, setIncomingNote] = useState(item?.incoming_note ?? '');
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -69,6 +81,18 @@ export function ItemFormSheet({
       return;
     }
 
+    const parsedIncomingQty = incomingQty.trim()
+      ? Number(incomingQty.replace(',', '.'))
+      : null;
+    if (
+      incomingStatus !== 'none' &&
+      parsedIncomingQty !== null &&
+      (!Number.isFinite(parsedIncomingQty) || parsedIncomingQty <= 0)
+    ) {
+      setError('Beklenen tedarik miktarı sıfırdan büyük olmalı.');
+      return;
+    }
+
     setIsSaving(true);
     const res = await onSave({
       id: item?.id,
@@ -78,6 +102,10 @@ export function ItemFormSheet({
       yellow_threshold: yellow,
       red_threshold: red,
       is_active: isActive,
+      incoming_status: incomingStatus,
+      incoming_qty: parsedIncomingQty,
+      incoming_expected_date: incomingDate || null,
+      incoming_note: incomingNote,
     });
     setIsSaving(false);
 
@@ -249,6 +277,75 @@ export function ItemFormSheet({
                 className="h-5 w-5 accent-teal-800"
               />
             </label>
+          ) : null}
+
+          {item ? (
+            <fieldset className="flex flex-col gap-3 rounded-2xl border border-stone-200 p-3 dark:border-stone-700">
+              <legend className="px-1 text-sm font-bold text-stone-800 dark:text-stone-200">
+                Tedarik durumu
+              </legend>
+              <div className="grid grid-cols-3 gap-2">
+                {([
+                  ['none', 'Yok'],
+                  ['ordered', 'Sipariş verildi'],
+                  ['procured', 'Temin edildi'],
+                ] as const).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={incomingStatus === value}
+                    onClick={() => setIncomingStatus(value)}
+                    className={`min-h-11 rounded-xl border px-2 text-xs font-bold ${
+                      incomingStatus === value
+                        ? 'border-teal-800 bg-teal-50 text-teal-950 dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-100'
+                        : 'border-stone-200 bg-white text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {incomingStatus !== 'none' ? (
+                <>
+                  <p className="text-xs leading-relaxed text-stone-600 dark:text-stone-400">
+                    Bu ürün tedarik beklerken sarı/kırmızı uyarı listelerinden ve bildirimlerden çıkar. Giriş kaydı beklenen miktarı azaltır.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-stone-700 dark:text-stone-300">
+                      Beklenen miktar (isteğe bağlı)
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={incomingQty}
+                        onChange={(event) => setIncomingQty(event.target.value)}
+                        placeholder="Bilinmiyorsa boş bırakın"
+                        className="min-h-11 rounded-xl border border-stone-300 bg-white px-3 text-sm text-stone-900 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-stone-700 dark:text-stone-300">
+                      Beklenen tarih
+                      <input
+                        type="date"
+                        value={incomingDate}
+                        onChange={(event) => setIncomingDate(event.target.value)}
+                        className="min-h-11 rounded-xl border border-stone-300 bg-white px-3 text-sm text-stone-900 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100"
+                      />
+                    </label>
+                  </div>
+                  <label className="flex flex-col gap-1 text-xs font-semibold text-stone-700 dark:text-stone-300">
+                    Tedarik notu
+                    <input
+                      type="text"
+                      maxLength={120}
+                      value={incomingNote}
+                      onChange={(event) => setIncomingNote(event.target.value)}
+                      placeholder="İsteğe bağlı"
+                      className="min-h-11 rounded-xl border border-stone-300 bg-white px-3 text-sm text-stone-900 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100"
+                    />
+                  </label>
+                </>
+              ) : null}
+            </fieldset>
           ) : null}
 
           {error ? (

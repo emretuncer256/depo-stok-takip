@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildAlertDigests,
   buildOrderListText,
+  buildStockShareText,
   calculateStockSummary,
   formatQty,
   getStockStatus,
@@ -19,6 +20,10 @@ function makeItem(overrides: Partial<ItemWithStock>): ItemWithStock {
     yellow_threshold: 6,
     red_threshold: 2,
     is_active: true,
+    incoming_status: 'none',
+    incoming_qty: null,
+    incoming_expected_date: null,
+    incoming_note: null,
     created_at: '2026-12-01T00:00:00Z',
     current_stock: 10,
     avg_daily_usage: 1,
@@ -61,6 +66,7 @@ test('buildAlertDigests separates red and yellow without overlap and ignores ina
     makeItem({ id: '2', name: 'Porçöz', status: 'red', current_stock: 0 }),
     makeItem({ id: '3', name: 'Peçete', status: 'yellow', current_stock: 4 }),
     makeItem({ id: '4', name: 'Arşivli Ürün', status: 'red', is_active: false }),
+    makeItem({ id: '6', name: 'Sipariş Yolda', status: 'red', incoming_status: 'ordered', incoming_qty: 5 }),
     makeItem({ id: '5', name: 'Deterjan', status: 'green', current_stock: 12 }),
   ];
 
@@ -72,6 +78,48 @@ test('buildAlertDigests separates red and yellow without overlap and ignores ina
   assert.ok(digests.yellow);
   assert.equal(digests.yellow.body, '1 ürün azalıyor: Peçete');
   assert.deepEqual(digests.yellow.itemIds, ['3']);
+});
+
+test('stock share excludes incoming items from warning groups and can list procurement details separately', () => {
+  const text = buildOrderListText(
+    [
+      makeItem({ id: '1', name: 'Kritik Sabun', status: 'red', current_stock: 1 }),
+      makeItem({
+        id: '2',
+        name: 'Sipariş Yolda Sabun',
+        status: 'red',
+        current_stock: 0,
+        incoming_status: 'ordered',
+        incoming_qty: 6,
+        incoming_expected_date: '2026-12-20',
+      }),
+    ],
+    new Date('2026-12-17T10:00:00Z')
+  );
+  assert.match(text, /Kritik Sabun/);
+  assert.doesNotMatch(text, /Sipariş Yolda Sabun/);
+
+  const procurementText = buildStockShareText(
+    [
+      makeItem({
+        id: '2',
+        name: 'Sipariş Yolda Sabun',
+        status: 'red',
+        current_stock: 0,
+        incoming_status: 'ordered',
+        incoming_qty: 6,
+      }),
+    ],
+    {
+      statuses: ['red'],
+      includeStock: true,
+      includeThresholds: true,
+      includeDaysLeft: false,
+      includeIncoming: true,
+    }
+  );
+  assert.match(procurementText, /TEDARİK BEKLENİYOR/);
+  assert.match(procurementText, /beklenen 6 bidon/);
 });
 
 test('sortItemsByPriority orders red -> yellow -> green and shortest days_left first', () => {
@@ -102,6 +150,6 @@ test('buildOrderListText and formatQty render Turkish fractions cleanly', () => 
   );
 
   assert.match(text, /Yurt Depo Sipariş Listesi/);
-  assert.match(text, /KRİTİK:\n- Sabun: 0,5 bidon/);
-  assert.match(text, /AZALIYOR:\n- Peçete: 4 koli/);
+  assert.match(text, /KRİTİK \(1\):\n- Sabun: 0,5 bidon/);
+  assert.match(text, /AZALIYOR \(1\):\n- Peçete: 4 koli/);
 });

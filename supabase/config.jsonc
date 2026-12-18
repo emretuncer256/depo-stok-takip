@@ -465,6 +465,13 @@
     // },
   },
 
+  "functions": {
+    "send-stock-alerts": {
+      // The handler authenticates internal cron/server calls with CRON_SECRET.
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

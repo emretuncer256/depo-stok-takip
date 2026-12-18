@@ -3,11 +3,12 @@
 Yurt deposundaki sarf malzemelerin (sıvı sabun, Z katlama peçete, tuvalet kağıdı, endüstriyel rulo havlu, temizlik kimyasalları vb.) giriş, günlük kullanım ve düşük stok uyarılarını yönetmek için geliştirilmiş mobil öncelikli PWA.
 
 ## Özellikler
-- **Ortak Yetki & Mobil Alt Menü:** Hem depo sorumlusu hem yönetici alt navigasyon çubuğundan tüm ekranlara (`Depo`, `Özet`, `Hareketler`, `Ürünler`) geçebilir; stok giriş/çıkış/silme ve ürün ekleme/düzenleme/silme işlemlerini yapabilir.
-- **Depo (`/depo`):** Büyük ürün kartları, doluluk çubuğu, kategori/düşük stok filtreleri, `+ Giriş` / `− Kullanım` alt çekmecesi ve sıvı ürünler için **yarım, 1, 2 ve 5 bidon hazır miktarları**. İstenirse özel miktar da girilebilir.
-- **Özet (`/yonetim`):** Kritik → Azalıyor → Yeterli stok özeti, tahmini kalan gün hesabı, WhatsApp uyumlu **Sipariş Listesi** paylaşımı ve yönetici bildirim aboneliği.
-- **Hareketler (`/hareketler`):** Tüm stok hareketlerini türe göre filtreleme ve silme.
-- **Ürünler (`/urunler`):** Yeni ürün ekleme, stok cinsi (`Sıvı` / `Adet-Koli-Paket`), eşikler, arşivleme ve ürün silme.
+- **Ortak Yetki & Mobil Alt Menü:** Ana menü `Depo`, `Günlük`, `Özet` ve `Diğer` ekranlarını sunar. `Diğer` içinden ürün kataloğu, hareket geçmişi ve bildirim ayarlarına geçilir.
+- **Depo (`/depo`):** Liste/grid görünümü, stok filtreleri, tekli veya toplu giriş/kullanım ve sıvı ürünler için **yarım, 1, 2 ve 5 bidon hazır miktarları**.
+- **Günlük (`/gunluk`):** Giriş ve kullanımları gün, toplu işlem, ürün, miktar, saat ve işlemi yapan kişi bazında gösterir.
+- **Özet (`/yonetim`):** Kritik → Azalıyor → Yeterli stok özeti, tahmini kalan gün hesabı. Paylaşım penceresinde stok durumlarını ve ek bilgileri seçerek WhatsApp mesajı oluşturabilirsiniz. Sipariş/temin bekleyen ürünler stok uyarılarına katılmaz.
+- **Bildirim Ayarları (`/bildirimler`):** Sarı/kırmızı uyarı saatleri, günlük hareket özeti, anlık eşik geçişleri, bildirim alıcıları ve push aboneliği.
+- **Ürünler (`/urunler`) ve Hareketler (`/hareketler`):** `Diğer` menüsünden ürün kataloğuna ve filtrelenebilir hareket geçmişine ulaşın.
 - **Açık & Koyu Tema:** Sistem temasını otomatik algılar; üst çubuktaki düğmeden tek dokunuşla değiştirilebilir.
 - **Güvenlik:** Yetkiler ve stokun sıfırın altına düşmemesi Supabase RLS politikaları ve Postgres tetikleyicisi ile veritabanı seviyesinde korunur.
 
@@ -69,18 +70,22 @@ npx web-push generate-vapid-keys
    npx supabase secrets set VAPID_PUBLIC_KEY=<PUBLIC_KEY> VAPID_PRIVATE_KEY=<PRIVATE_KEY> VAPID_SUBJECT=mailto:yonetim@yurt.org CRON_SECRET=<RASTGELE_GIZLI_ANAHTAR>
    npx supabase functions deploy send-stock-alerts --no-verify-jwt
    ```
-3. Zamanlanmış bildirimler (`09:00`, `13:00`, `18:00` TRT) için Supabase SQL Editor'de Vault sırlarını ekleyin:
+3. Zamanlama migration tarafından oluşturulur. Varsayılanlar sarı için `09:00`; kırmızı için `09:00`, `13:00`, `18:00`; günlük işlem özeti için `18:30` (Türkiye saati). Saatler ve bildirim alıcıları uygulamadaki **Diğer → Bildirim Ayarları** ekranından değiştirilebilir. Zamanlama pg_cron ile içeride kalır; cron RPC dışarıya açılmaz.
+4. Zamanlanmış çağrının kullanacağı Vault sırlarını Supabase SQL Editor'de ekleyin:
    ```sql
    select vault.create_secret('https://<PROJE_REF>.supabase.co/functions/v1/send-stock-alerts', 'alert_function_url');
    select vault.create_secret('<RASTGELE_GIZLI_ANAHTAR>', 'cron_secret');
    ```
-   *(Manuel test için: `curl -X POST https://<PROJE_REF>.supabase.co/functions/v1/send-stock-alerts -H "Authorization: Bearer <CRON_SECRET>" -H "Content-Type: application/json" -d '{"mode":"morning"}'`)*
 
-### 3. Vercel Ortam Değişkenleri Kontrol Listesi
-Vercel (Hobby) projenizde şu 3 ortam değişkenini tanımlayın:
+### 4. Vercel Ortam Değişkenleri Kontrol Listesi
+Vercel projenizde şu ortam değişkenlerini tanımlayın. `CRON_SECRET` sunucu tarafında kalmalı; `NEXT_PUBLIC_` öneki eklemeyin:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `NEXT_PUBLIC_VAPID_PUBLIC_KEY`
+- `STOCK_ALERTS_FUNCTION_URL` (Supabase Edge Function URL'si)
+- `CRON_SECRET` (Edge Function ve Vault'taki değerle aynı)
+
+Toplu ve tekli stok işlemlerindeki eşik geçişleri bu korumalı Edge Function'a anlık gönderilir. Gönderim geçici olarak başarısızsa kayıt silinmez; bildirim outbox kaydı sonraki zamanlanmış çalışmada yeniden denenir. `incoming_status` bilgisi `Sipariş verildi` veya `Temin edildi` olan ürünler sarı/kırmızı stok uyarılarına dahil edilmez. Giriş kaydı beklenen tedarik miktarını azaltır; miktar bilinmiyorsa tedarik durumu ürün düzenleme ekranından kapatılır.
 
 ---
 
@@ -91,6 +96,7 @@ Vercel (Hobby) projenizde şu 3 ortam değişkenini tanımlayın:
 2. Ürün kartında **`+ Giriş`** (gelen malzeme) veya **`− Kullanım`** (günlük harcama) butonuna dokunun.
 3. **Sıvı ürünlerde** (sabun, çamaşır suyu vb.) açılan panelden yarım, 1, 2 veya 5 bidon hazır miktarını seçin ya da özel miktar girin.
 4. Yanlış hareketi **Hareketler** sekmesinden silebilirsiniz. Her iki rol de hareketleri silebilir; silme stokun sıfırın altına düşmesine yol açacaksa veritabanı işlemi reddeder.
+5. Birden fazla ürünün girişini veya kullanımını **Toplu Giriş / Kullanım** ile tek kayıtta yapabilir, günün toplamlarını **Günlük** ekranında inceleyebilirsiniz.
 
 ### Yönetici
 1. Uygulamaya giriş yapın (`/yonetim` ekranı açılır).
