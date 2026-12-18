@@ -1,6 +1,7 @@
 import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { attachStockLevels, sortItemsByPriority } from '@/lib/stock';
+import { normalizeClockTime } from '@/lib/notification-times';
 import type {
   Item,
   ItemWithStock,
@@ -90,7 +91,12 @@ export async function fetchNotificationSettings(): Promise<NotificationSettings>
   if (error || !data) {
     throw new Error(`Bildirim ayarları yüklenemedi: ${error?.message ?? 'kayıt bulunamadı'}`);
   }
-  return data;
+  return {
+    ...data,
+    yellow_alert_times: data.yellow_alert_times.map((time) => normalizeClockTime(time) ?? time),
+    red_alert_times: data.red_alert_times.map((time) => normalizeClockTime(time) ?? time),
+    activity_digest_time: normalizeClockTime(data.activity_digest_time) ?? data.activity_digest_time,
+  };
 }
 
 export async function fetchRecentMovements(

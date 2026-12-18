@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { saveNotificationSettingsAction } from '@/app/actions/notifications';
 import { PwaInstallAndPushCard } from '@/components/pwa/PwaInstallAndPushCard';
 import type { NotificationSettings } from '@/lib/types';
+import { nextAvailableClockTime } from '@/lib/notification-times';
 
 function TimeList({
   label,
@@ -45,7 +46,7 @@ function TimeList({
       <button
         type="button"
         disabled={values.length >= 5}
-        onClick={() => onChange([...values, '09:00'])}
+        onClick={() => onChange([...values, nextAvailableClockTime(values)])}
         className="mt-3 min-h-10 rounded-lg px-2 text-xs font-bold text-teal-900 disabled:opacity-40 dark:text-teal-200"
       >
         + Saat ekle

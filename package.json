@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test src/lib/stock.test.ts src/lib/daily.test.ts src/lib/batch.test.ts"
+    "test": "node --test src/lib/stock.test.ts src/lib/daily.test.ts src/lib/batch.test.ts src/lib/notification-times.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

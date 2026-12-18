@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { requireRole } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
+import { normalizeClockTime, normalizeClockTimes } from '@/lib/notification-times';
 
 interface NotificationSettingsInput {
   yellow_alert_times: string[];
@@ -15,29 +16,20 @@ interface NotificationSettingsInput {
   notify_keepers: boolean;
 }
 
-function normalizeTimes(values: string[]): string[] | null {
-  if (!Array.isArray(values) || values.length > 5) return null;
-  const filtered = values.filter((value) => value.trim());
-  if (filtered.some((value) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(value))) {
-    return null;
-  }
-  if (new Set(filtered).size !== filtered.length) return null;
-  return filtered.sort();
-}
-
 export async function saveNotificationSettingsAction(
   input: NotificationSettingsInput
 ): Promise<{ ok: boolean; error?: string }> {
   const { userId } = await requireRole('manager');
-  const yellowTimes = normalizeTimes(input.yellow_alert_times);
-  const redTimes = normalizeTimes(input.red_alert_times);
+  const yellowTimes = normalizeClockTimes(input.yellow_alert_times);
+  const redTimes = normalizeClockTimes(input.red_alert_times);
+  const digestTime = normalizeClockTime(input.activity_digest_time);
   if (yellowTimes === null) {
     return { ok: false, error: 'Sarı uyarı saatleri geçersiz (en fazla 5).' };
   }
   if (redTimes === null) {
     return { ok: false, error: 'Kırmızı uyarı saatleri geçersiz (en fazla 5).' };
   }
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(input.activity_digest_time)) {
+  if (!digestTime) {
     return { ok: false, error: 'Günlük özet saati geçerli değil.' };
   }
 
@@ -48,7 +40,7 @@ export async function saveNotificationSettingsAction(
       yellow_alert_times: yellowTimes,
       red_alert_times: redTimes,
       activity_digest_enabled: input.activity_digest_enabled,
-      activity_digest_time: input.activity_digest_time,
+      activity_digest_time: digestTime,
       instant_yellow_enabled: input.instant_yellow_enabled,
       instant_red_enabled: input.instant_red_enabled,
       notify_managers: input.notify_managers,
